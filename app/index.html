@@ -272,7 +272,7 @@ const saveBoot = () => { if (!S.as && D) try { LS.set(BOOT, JSON.stringify(D)); 
 // мгновенный старт: показываем последнюю сохранённую копию, пока грузятся свежие данные
 function bootFromCache() { try { const c = JSON.parse(LS.get(BOOT) || 'null'); if (c && c.me) { const td = laToday(); if (td && c.today !== td) { c.today = td; S.stale = true; } D = c; buildIdx(); applyRoute(); pickTab(); return true; } } catch (e) {} return false; }
 // ---------- адреса экранов (URL) ----------
-const MORE_OK = () => { const r = myRole(); return r === 'admin' ? ['groups', 'rules', 'access', 'qr'] : r === 'leader' ? ['qr'] : []; };
+const MORE_OK = () => { const r = myRole(); return r === 'admin' ? ['tasks', 'rules', 'access', 'qr'] : r === 'leader' ? ['tasks', 'qr'] : []; };
 function routeOf() {
   if (!S.token || !D || !S.tab) return '';
   let r = '#/' + S.tab; if (S.tab === 'more' && S.more !== 'root') r += '/' + S.more;
@@ -282,6 +282,7 @@ function routeOf() {
 function applyRoute() {
   if (!D) return;
   const p = (location.hash || '').replace(/^#\/?/, '').split('/').filter(Boolean); if (!p.length) return;
+  if (p[0] === 'tasks') p.splice(0, 1, 'more', 'tasks'); else if (p[0] === 'more' && p[1] === 'groups') p.splice(0, 2, 'groups');
   if (tabs().indexOf(p[0]) >= 0) { S.tab = p[0]; S.more = p[0] === 'more' && MORE_OK().indexOf(p[1]) >= 0 ? p[1] : 'root'; }
   const i = p.indexOf('teen'); const t = i >= 0 ? IDX.teen[p[i + 1]] : null;
   if (t) { if (!(S.ov && S.ov.type === 'prof' && S.ov.id === t.id)) S.ov = { type: 'prof', id: t.id, f: Object.assign({}, t), groups: t.groups.slice(), gOpen: false, hi: null, hov: null, sameAddr: !!(t.addr && String(t.addr).trim() && String(t.addr).trim() === String(t.pAddr || '').trim()) }; }
@@ -290,8 +291,8 @@ function applyRoute() {
 function setHash(h) { try { history.replaceState(null, '', h || location.pathname); } catch (e) {} }
 function syncUrl() {
   const r = routeOf(); if (!r) return;
-  const sub = { groups: tr('Группы и встречи', 'Groups & meetings'), rules: tr('Правила', 'Rules'), access: tr('Лидеры и доступ', 'Leaders & access'), qr: 'QR' }[S.tab === 'more' ? S.more : ''];
-  document.title = (S.ov && S.ov.type === 'prof' ? tname(IDX.teen[S.ov.id] || {}) : sub || TABL()[S.tab]) + ' · SOL 3:16 Teens';
+  const sub = { tasks: tr('Задания', 'Tasks'), rules: tr('Правила', 'Rules'), access: tr('Лидеры и доступ', 'Leaders & access'), qr: 'QR' }[S.tab === 'more' ? S.more : ''];
+  document.title = (S.ov && S.ov.type === 'prof' ? tname(IDX.teen[S.ov.id] || {}) : sub || (S.tab === 'groups' ? tr('Группы и встречи', 'Groups & meetings') : TABL()[S.tab])) + ' · SOL 3:16 Teens';
   if (location.hash === r) return;
   try { if (!location.hash || location.hash === '#') history.replaceState(null, '', r); else history.pushState(null, '', r); } catch (e) {}
 }
@@ -396,9 +397,9 @@ function tabs() {
   const r = myRole();
   if (r === 'viewer') return ['dash', 'more'];
   if (r === 'mod') return ['teens', 'mark', 'more'];
-  return ['dash', 'teens', 'mark', 'tasks', 'more'];
+  return r === 'admin' ? ['dash', 'teens', 'mark', 'groups', 'more'] : ['dash', 'teens', 'mark', 'more'];
 }
-const TABL = () => ({ dash: tr('Дашборд', 'Dashboard'), teens: tr('Подростки', 'Teens'), mark: tr('Отметка', 'Check-in'), tasks: tr('Задания', 'Tasks'), more: tr('Ещё', 'More') });
+const TABL = () => ({ dash: tr('Дашборд', 'Dashboard'), teens: tr('Подростки', 'Teens'), mark: tr('Отметка', 'Check-in'), groups: tr('Группы', 'Groups'), tasks: tr('Задания', 'Tasks'), more: tr('Ещё', 'More') });
 
 // =================== РЕНДЕР ===================
 function render() {
@@ -411,8 +412,8 @@ function render() {
   const t = tabs();
   const nav = `<nav class="nav" aria-label="${tr('Меню', 'Menu')}" style="grid-template-columns:repeat(${t.length},minmax(0,1fr))"><div class="brand"><img src="icons/icon-192.png" alt="" width="34" height="34" style="border-radius:9px;vertical-align:middle;margin-right:10px">SOL <span>3:16</span></div>${t.map(k => k === 'mark'
     ? `<button class="c ${S.tab === k ? 'on' : ''}" data-a="tab" data-x="${k}" aria-label="${TABL()[k]}"><div class="ring">${svg(IC.mark, '#0E0F12', 26, 2.5)}</div><span>${TABL()[k]}</span></button>`
-    : `<button class="${S.tab === k ? 'on' : ''}" data-a="tab" data-x="${k}" aria-label="${TABL()[k]}">${svg(IC[k], S.tab === k ? ACC : '#8B8B94', 24)}<span>${TABL()[k]}</span></button>`).join('')}</nav>`;
-  let body; try { body = { mark: viewMark, dash: viewDash, teens: viewTeens, tasks: viewTasks, more: viewMore }[S.tab](); }
+    : `<button class="${S.tab === k ? 'on' : ''}" data-a="tab" data-x="${k}" aria-label="${TABL()[k]}">${svg(k === 'groups' ? EIC.cal : IC[k], S.tab === k ? ACC : '#8B8B94', 24)}<span>${TABL()[k]}</span></button>`).join('')}</nav>`;
+  let body; try { body = { mark: viewMark, dash: viewDash, teens: viewTeens, groups: viewGroups, more: viewMore }[S.tab](); }
   catch (e) { console.error(e); body = `<h1 class="h1">${TABL()[S.tab]}</h1><div class="card"><div style="font-weight:600">${tr('Этот экран не открылся', 'This screen failed to open')}</div><div class="sm mut" style="margin-top:6px">${esc(String(e && e.message || e))}</div></div>`; }
   const asb = S.as ? `<div class="asbar" role="status">${svg(IC.eye, ACC, 18, 2.2)}<span>${tr('Вы смотрите глазами ', 'Viewing as ')}<b>${esc(D.me.name || ROLES().find(r => r[0] === D.me.role)[1])}</b> · ${ROLES().find(r => r[0] === D.me.role)[1]}</span><button data-a="exitAs">${tr('Выйти', 'Exit')}</button></div>` : '';
   $app.innerHTML = `<div class="app"><main class="main"><div class="wrap">${asb}${body}</div></main>${nav}</div>${viewOverlay()}`;
@@ -937,7 +938,7 @@ function viewTasks() {
   const list = D.tasks.slice().sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
   const recent = D.awards.slice(-40).reverse();
   const grouped = []; recent.forEach(a => { const g = grouped.find(x => x.badge === a.badge && x.date === a.date); if (g) g.who.push(a.teenId); else grouped.push({ badge: a.badge, date: a.date, who: [a.teenId] }); });
-  return `<div style="display:flex;align-items:center;justify-content:space-between"><h1 class="h1">${tr('Задания', 'Tasks')}</h1><button class="plus" data-a="openPlus" aria-label="${tr('Добавить', 'Add')}">${svg(IC.plus, '#0E0F12', 20, 2.5)}</button></div>
+  return `<div style="display:flex;align-items:center;justify-content:space-between">${S.tab === 'more' ? subHead(tr('Задания', 'Tasks')) : `<h1 class="h1">${tr('Задания', 'Tasks')}</h1>`}<button class="plus" data-a="openPlus" aria-label="${tr('Добавить', 'Add')}">${svg(IC.plus, '#0E0F12', 20, 2.5)}</button></div>
   ${greqHtml()}
   ${taskPendHtml()}
   ${igPendingHtml()}
@@ -950,11 +951,11 @@ function viewTasks() {
 }
 
 // ---------- ЕЩЁ ----------
-const MIC = { tr: 'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5', qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM20 17v3h-3', ph: 'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2', gr: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 3a4 4 0 1 1 0 8a4 4 0 0 1 0-8M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8', ru: 'M4 6h16M4 12h16M4 18h10', ky: 'M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.8 7.8a5.5 5.5 0 0 1 7.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4', sh: 'M3 3h18v18H3zM3 9h18M9 21V9', gl: 'M12 2a10 10 0 1 0 0 20a10 10 0 0 0 0-20zM2 12h20M12 2a15 15 0 0 1 0 20a15 15 0 0 1 0-20', out: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9', cp: 'M9 9h11v11H9zM5 15V4h11' };
+const MIC = { ts: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z', tr: 'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5', qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM20 17v3h-3', ph: 'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2', gr: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 3a4 4 0 1 1 0 8a4 4 0 0 1 0-8M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8', ru: 'M4 6h16M4 12h16M4 18h10', ky: 'M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.8 7.8a5.5 5.5 0 0 1 7.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4', sh: 'M3 3h18v18H3zM3 9h18M9 21V9', gl: 'M12 2a10 10 0 1 0 0 20a10 10 0 0 0 0-20zM2 12h20M12 2a15 15 0 0 1 0 20a15 15 0 0 1 0-20', out: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9', cp: 'M9 9h11v11H9zM5 15V4h11' };
 const moreSq = (i, c) => `<span style="width:44px;height:44px;border-radius:13px;background:var(--accbg);display:flex;align-items:center;justify-content:center;flex-shrink:0">${svg(MIC[i], c || ACC, 20, 2.1)}</span>`;
 function moreRow(a, icon, label, hint, accent) { return `<button class="row" data-a="${a}" style="gap:14px;min-height:68px;${accent ? 'border-color:var(--acc)' : ''}">${moreSq(icon)}<span style="flex:1;min-width:0;text-align:left;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:600">${label}</span>${hint ? `<span class="xs mut">${hint}</span>` : ''}</span>${svg(IC.right, accent ? ACC : '#5F626B', 18, 2.5)}</button>`; }
 function viewMore() {
-  if (S.more === 'groups') return viewGroups();
+  if (S.more === 'tasks') return viewTasks();
   if (S.more === 'rules') return viewRules();
   if (S.more === 'access') return viewAccess();
   if (S.more === 'qr') return viewQR();
@@ -966,7 +967,7 @@ function viewMore() {
   <div class="card" style="display:grid;grid-template-columns:1fr 1fr;padding:0;overflow:hidden"><div style="padding:14px 16px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--line);min-width:0"><span class="xs mut">${tr('Доступ', 'Access')}</span><span style="font-size:15px;font-weight:700;color:var(--acc)">${ROLES().find(x => x[0] === r)[1]}</span></div><div style="padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0"><span class="xs mut">${cell2[0]}</span><span style="font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(cell2[1])}</span></div></div>
   ${r === 'admin' || r === 'leader' ? moreRow('goQR', 'qr', tr('QR для отметки', 'Check-in QR'), tr('скачать или скопировать ссылку', 'download or copy the link'), true) : ''}
   ${moreRow('copyTeen', 'ph', tr('Приложение для подростков', 'Teen app'), tr('скопировать ссылку', 'copy link'))}
-  ${r === 'admin' ? moreRow('goGroups', 'gr', tr('Группы и встречи', 'Groups & meetings'), D.groups.length + tr(' групп', ' groups')) : ''}
+  ${r === 'admin' || r === 'leader' ? moreRow('goTasks', 'ts', tr('Задания', 'Tasks'), D.tasks.length + ' ' + tr(plur(D.tasks.length, 'задание', 'задания', 'заданий'), 'tasks')) : ''}
   ${r === 'admin' ? moreRow('goRules', 'ru', tr('Правила списков', 'List rules'), R().reg + tr(' из ', ' of ') + R().win + ' · ' + R().gone + tr(' подряд', ' in a row')) : ''}
   ${r === 'admin' ? moreRow('goAccess', 'ky', tr('Лидеры и доступ', 'Leaders & access'), (D.leaders || []).length + tr(' в команде', ' in team')) : ''}
   ${r === 'admin' && !S.as ? moreRow('logOpen', 'ru', tr('Журнал действий', 'Activity log'), tr('кто что сделал', 'who did what')) : ''}
@@ -1092,7 +1093,7 @@ document.addEventListener('dragleave', e => { const d = document.getElementById(
 document.addEventListener('drop', e => { const d = document.getElementById('evdrop'); if (!d) return; e.preventDefault(); d.classList.remove('over'); if (e.target.closest && e.target.closest('#evdrop')) evLoadFile(e.dataTransfer.files[0]); else toast(tr('Перетащи фото в рамку «Фото события»', 'Drop the photo into the “Event photo” box')); });
 
 function viewGroups() {
-  return `${subHead(tr('Группы и встречи', 'Groups & meetings'))}
+  return `${S.tab === 'groups' ? `<h1 class="h1">${tr('Группы и встречи', 'Groups & meetings')}</h1>` : subHead(tr('Группы и встречи', 'Groups & meetings'))}
   <div class="sec" style="padding:8px 4px 0">${tr('ОБЩИЕ ВСТРЕЧИ ДЛЯ ВСЕХ', 'MEETINGS FOR EVERYONE')}</div>
   ${SVCS().map(s => `<div class="row" style="cursor:default;gap:8px"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font-size:15px;font-weight:600">${esc(s.name)}</span><span class="xs mut">${EVERY()[s.day]} · ${esc(t12(s.time) || '—')}</span></div><button class="icb" data-a="editSvc" data-x="${s.id}" aria-label="${tr('Изменить', 'Edit')}">${svg(IC.pen, '#F4F4F5', 18, 2.2)}</button><button class="icb" data-a="delSvc" data-x="${s.id}" aria-label="${tr('Удалить', 'Delete')}">${svg(IC.trash, '#F87171', 18, 2.2)}</button></div>`).join('') || `<div class="xs mut" style="padding:0 4px">${tr('Нет общих встреч', 'No meetings')}</div>`}
   <button class="btn2" style="border:2px dashed var(--line3);color:var(--acc)" data-a="editSvc" data-x="">+ ${tr('Новая общая встреча', 'New meeting')}</button>
@@ -1419,7 +1420,7 @@ const H = {
   async logout() { if (S.as) return H.exitAs(); try { await call('logout', S.token); } catch (e) {} S.token = ''; LS.del('sol_tok'); LS.del(BOOT); D = null; S.tab = null; try { history.replaceState(null, '', location.pathname); } catch (e) {} document.title = 'SOL 3:16 Teens'; render(); },
   // навигация
   tab(x) { S.tab = x; S.more = 'root'; S.ov = null; render(); if (x === 'mark') syncMarks(); },
-  moreRoot() { S.more = 'root'; render(); }, goGroups() { S.more = 'groups'; render(); }, goRules() { S.more = 'rules'; render(); }, goAccess() { S.more = 'access'; render(); }, goQR() { S.more = 'qr'; render(); },
+  moreRoot() { S.more = 'root'; render(); }, goGroups() { S.tab = 'groups'; S.more = 'root'; render(); }, goTasks() { S.more = 'tasks'; render(); }, goRules() { S.more = 'rules'; render(); }, goAccess() { S.more = 'access'; render(); }, goQR() { S.more = 'qr'; render(); },
   close() { if (S.ov && S.ov.type === 'ageDyn' && S.ov.age != null) { S.ov.age = null; return rerender(); } if (S.ov && S.ov.type === 'prof' && S.ov.menu) { S.ov.menu = null; return rerender(); } if (S.ov && S.ov.type === 'gone' && S.ov.pid) { S.ov.pid = null; return rerender(); } if (S.ov && S.ov.type === 'log' && S.ov.sel != null) { S.ov.sel = null; return rerender(); } if (S.ov && S.ov.type === 'prof' && S.ov.ret && evById(S.ov.ret.id)) { S.ov = S.ov.ret; return rerender(); } S.ov = null; rerender(); },
   ovToggle(x) { S.ov[x] = !S.ov[x]; rerender(); },
   async teenCode() { const ov = S.ov; try { const r = await api('teenCode', { teenId: ov.id }); if (S.ov === ov) { ov.code = r.code; rerender(); } } catch (e) { toast(errText(e)); } },
