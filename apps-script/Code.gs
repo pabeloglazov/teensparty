@@ -460,7 +460,7 @@ const A_ = {
     move('Заявки', 'teenId', r => r.groupId + '|' + r.status);
     move('Стих дня', 'teenId', r => r.kind === 'com' ? r.id : r.date + '|' + r.kind + '|' + r.text);
     move('Приглашения', 'teenId'); move('Приглашения', 'by');
-    if (ss_().getSheetByName('Регистрации')) { move('Регистрации', 'teenId', r => r.eventId); move('Регистрации', 'by'); }
+    if (ss_().getSheetByName('Регистрации')) { const nwi = keys_('Регистрации').indexOf('isNew') + 1; move('Регистрации', 'teenId', r => r.eventId, (sh, r) => { if (nwi && r.isNew === '1' && keep.createdAt && String(keep.createdAt) < String(r.ts).slice(0, 10)) sh.getRange(r._row, nwi, 1, 1).setValues([['']]); }); move('Регистрации', 'by'); } // запись дубля переносится; «новый» снимается, если основная карточка была в базе раньше
     move('_ТГ', 'teenId'); move('Подростки', 'invitedBy'); move('Контакты', 'teenId', r => 'one');
     const sess = rows_('_Сессии').filter(x => x.email === 'teen:' + Dp), si = keys_('_Сессии').indexOf('email') + 1;
     sess.forEach(x => sh_('_Сессии').getRange(x._row, si, 1, 1).setValues([['teen:' + K]]));
@@ -1210,9 +1210,17 @@ function evJoinNew(eid, f, by) {
     if (!f.consent) throw new Error('need_consent');
     const teens = rows_('Подростки'), ph = digits_(phone), low = x => String(x || '').trim().toLowerCase();
     if (regs_().filter(r => r.eventId === e.id && r.isNew === '1' && String(r.ts).slice(0, 10) === today_()).length >= 80) throw new Error('too_many');
-    // тот же человек записывается второй раз (то же имя и тот же телефон) — второй карточки не создаём
-    const same = teens.find(t => t.archived !== '1' && low(t.first) === low(first) && low(t.last) === low(last) && digits_(t.phone) === ph);
-    if (same) { const inv = inviterFor_(by, same.id); return evPut_(e, same, f, inv ? { by: inv.id } : null); }
+    // человек уже есть в базе (тот же телефон его или родителя и то же имя с учётом транслита и уменьшительных: Лена = Elena),
+    // хоть и нажал «Я здесь впервые» — второй карточки не создаём и в новые не записываем
+    let same = siteMatch_(first, last, f.noPhone ? '' : ph, digits_(par.pPhone), teens);
+    if (same) {
+      let parNew = false;
+      if (same.isLeader !== '1' && !(String(same.pFirst || '').trim() && digits_(same.pPhone).length >= 10)) { same = update_('Подростки', same, par); parNew = true; }
+      const inv = inviterFor_(by, same.id);
+      const r0 = evPut_(e, same, f, Object.assign(parNew ? { parNew: '1' } : {}, inv ? { by: inv.id } : {}));
+      r0.first = first; if (inv) r0.inviter = inv.first;
+      return r0;
+    }
     const o = Object.assign({ id: uid_('T'), first, last, phone, age: String(age), ageAt: today_(), groups: '', createdAt: today_(), source: 'event', review: '1', archived: '', invitedBy: '' }, par);
     const inviter = by ? teens.find(x => x.id === by && x.archived !== '1') : null;
     if (inviter && !knownPerson_(o, teens)) o.invitedBy = inviter.id;
