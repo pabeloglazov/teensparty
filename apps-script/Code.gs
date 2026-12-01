@@ -296,7 +296,7 @@ function logout(token) {
 // ---------------- API для админки ----------------
 const CAN = {
   mark: ['admin', 'leader', 'mod'], attNow: ['admin', 'leader', 'mod', 'viewer'], addTeen: ['admin', 'leader', 'mod'], updateTeen: ['admin', 'leader', 'mod'], reviewTeen: ['admin', 'leader', 'mod'],
-  addEvent: ['admin', 'leader'], editEvent: ['admin', 'leader'], delEvent: ['admin'], evUnreg: ['admin', 'leader'], saveGroup: ['admin'], saveSettings: ['admin'],
+  addEvent: ['admin', 'leader'], editEvent: ['admin', 'leader'], delEvent: ['admin'], evUnreg: ['admin', 'leader'], evFriend: ['admin', 'leader'], saveGroup: ['admin'], saveSettings: ['admin'],
   meetOff: ['admin', 'leader'], mergeTeens: ['admin'], notDup: ['admin'], contact: ['admin', 'leader', 'mod'], log: ['admin'], delTeen: ['admin'], restoreTeen: ['admin'], wipeTeen: ['admin'], trash: ['admin'],
   invite: ['admin'], updateLeader: ['admin'], removeLeader: ['admin'],
   savePlanWeek: ['admin'], delVcom: ['admin', 'leader'], teenCode: ['admin', 'leader'], groupReq: ['admin'], confirmTask: ['admin', 'leader'], addTask: ['admin', 'leader'], taskDone: ['admin', 'leader'], remind: ['admin', 'leader'], award: ['admin', 'leader'], igReview: ['admin', 'leader']
@@ -610,6 +610,15 @@ const A_ = {
     evSaveImg_(e.id, '', '');
     delete_('События', [e._row]);
     return true;
+  },
+  // лидер вручную связывает друга с тем, кто его позвал (или снимает связь: by = '')
+  evFriend(me, p) {
+    const all = regs_(), r = all.find(x => x.eventId === p.eventId && x.teenId === p.teenId);
+    if (!r) throw new Error('not_found');
+    const by = String(p.by || '');
+    if (by) { if (by === p.teenId) throw new Error('bad_input'); if (!all.find(x => x.eventId === p.eventId && x.teenId === by)) throw new Error('not_found'); }
+    update_('Регистрации', r, { by: by });
+    return { ok: true, by: by };
   },
   evUnreg(me, p) {
     const rg = regs_().filter(r => r.eventId === p.eventId && r.teenId === p.teenId);
@@ -991,6 +1000,7 @@ function logAct_(me, act, p, res) {
     case 'groupReq': if (res && res.gone) return; d = { ok: !!p.ok }; break;
     case 'meetOff': d = { d: p.date, k: p.kind, m: p.meetId, on: p.on !== false, r: p.reason || '', clear: !!p.clear }; break;
     case 'addEvent': d = { n: res.name, d: res.date }; break;
+    case 'evFriend': teen = p.teenId; d = { e: p.eventId, by: p.by || '' }; break;
     case 'evUnreg': if (!res || !res.gone) return; teen = p.teenId; d = { e: p.eventId }; break;
     case 'editEvent': d = { n: p.name, d: p.date, id: p.id }; break;
     case 'delEvent': d = { id: p.id }; break;
@@ -1086,6 +1096,8 @@ function evInfo(eid, by) {
     return o;
   });
 }
+// друзья, которых человек позвал на событие: только имена (без фамилий и телефонов)
+function mates_(rg, id) { const T = {}; rows_('Подростки').forEach(x => T[x.id] = x); return rg.filter(r => r.by === id && T[r.teenId]).map(r => T[r.teenId].first); }
 function evOpen_(eid) { const e = evGet_(eid); if (e.open !== '1' || e.date < today_()) throw new Error('closed'); return e; }
 function evLookup(eid, phone, d, m) {
   return out_(() => {
@@ -1093,7 +1105,7 @@ function evLookup(eid, phone, d, m) {
     if (!(+d >= 1 && +d <= 31 && +m >= 1 && +m <= 12)) throw new Error('need_birth');
     const pool = whoAmI_(phone, d, m, rows_('Подростки'));
     if (!pool.length) return { found: false };
-    return { found: true, cands: pool.map(t => { const c = { k: keyFor_(t.id), first: t.first, lead: t.isLeader === '1', needPar: t.isLeader !== '1' && !(String(t.pFirst || '').trim() && digits_(t.pPhone).length >= 10), already: rg.some(r => r.teenId === t.id) }; const mine = rg.find(r => r.teenId === t.id); if (mine) { c.friends = +mine.friends || 0; c.bring = mine.bring || ''; } return c; }) };
+    return { found: true, cands: pool.map(t => { const c = { k: keyFor_(t.id), first: t.first, lead: t.isLeader === '1', needPar: t.isLeader !== '1' && !(String(t.pFirst || '').trim() && digits_(t.pPhone).length >= 10), already: rg.some(r => r.teenId === t.id) }; const mine = rg.find(r => r.teenId === t.id); if (mine) { c.friends = +mine.friends || 0; c.bring = mine.bring || ''; c.mates = mates_(rg, t.id); } return c; }) };
   });
 }
 // ---------------- ёлка: шар участника события (фото или пожелание) ----------------
@@ -1157,12 +1169,12 @@ function evPut_(e, t, f, extra) {
   ensure_('Регистрации');
   const all = regs_(), mine = all.find(r => r.eventId === e.id && r.teenId === t.id), ans = evAns_(e, f);
   if (!mine && +e.cap > 0 && evGoing_(e.id, all) >= +e.cap) throw new Error('full');
-  if (mine) update_('Регистрации', mine, Object.assign(ans, extra && extra.parNew ? { parNew: '1' } : {}));
+  if (mine) update_('Регистрации', mine, Object.assign(ans, extra && extra.parNew ? { parNew: '1' } : {}, extra && extra.by && !mine.by && extra.by !== t.id ? { by: extra.by } : {}));
   else append_('Регистрации', Object.assign({ id: uid_('R'), eventId: e.id, teenId: t.id, teenName: (t.first + ' ' + t.last).trim(), ts: nowIso_() }, ans, extra || {}));
   try { ensure_('Журнал'); append_('Журнал', { ts: String(Date.now()), by: 'self', act: 'evReg', teenId: t.id, data: JSON.stringify({ n: e.name, d: e.date, id: e.id, isNew: !!(extra && extra.isNew), again: !!mine }) }); } catch (err) {}
   // no — порядковый номер записи на это событие (для билета на сайте): позиция строки среди записей события
   const evRegs = all.filter(r => r.eventId === e.id), no = mine ? evRegs.indexOf(mine) + 1 : evRegs.length + 1;
-  return { ok: true, id: t.id, first: t.first, again: !!mine, no: no, name: e.name, date: e.date, time: e.time || '', place: e.place || '' };
+  return { ok: true, id: t.id, first: t.first, again: !!mine, no: no, name: e.name, date: e.date, time: e.time || '', place: e.place || '', mates: mine ? evRegs.filter(r => r.by === t.id).map(r => String(r.teenName || '').split(' ')[0]) : [] };
 }
 function parent_(f) {
   const cl = v => String(v || '').replace(/\s+/g, ' ').trim().slice(0, 60);
@@ -1170,16 +1182,21 @@ function parent_(f) {
   if (!o.pFirst || !o.pLast || digits_(o.pPhone).length < 10) throw new Error('need_parent');
   return o;
 }
-function evJoinKnown(eid, key, f) {
+function evJoinKnown(eid, key, f, by) {
   return out_(() => lock_(() => {
     const e = evOpen_(eid); let t = byKey_(key); f = f || {};
     const lead = t.isLeader === '1'; // лидеры — взрослые: согласие и контакт родителей не нужны
     if (!lead && !f.consent) throw new Error('need_consent');
     let parNew = false;
     if (!lead && !(String(t.pFirst || '').trim() && digits_(t.pPhone).length >= 10)) { t = update_('Подростки', t, parent_(f)); parNew = true; }
-    return evPut_(e, t, f, parNew ? { parNew: '1' } : null);
+    const inv = inviterFor_(by, t.id);
+    const res = evPut_(e, t, f, Object.assign(parNew ? { parNew: '1' } : {}, inv ? { by: inv.id } : {}));
+    if (inv) res.inviter = inv.first;
+    return res;
   }));
 }
+// кто позвал: только существующий подросток и не сам человек
+function inviterFor_(by, selfId) { by = String(by || ''); if (!by || by === selfId) return null; return rows_('Подростки').find(x => x.id === by && x.archived !== '1') || null; }
 function evJoinNew(eid, f, by) {
   return out_(() => lock_(() => {
     const e = evOpen_(eid); f = f || {};
@@ -1195,7 +1212,7 @@ function evJoinNew(eid, f, by) {
     if (regs_().filter(r => r.eventId === e.id && r.isNew === '1' && String(r.ts).slice(0, 10) === today_()).length >= 80) throw new Error('too_many');
     // тот же человек записывается второй раз (то же имя и тот же телефон) — второй карточки не создаём
     const same = teens.find(t => t.archived !== '1' && low(t.first) === low(first) && low(t.last) === low(last) && digits_(t.phone) === ph);
-    if (same) return evPut_(e, same, f, null);
+    if (same) { const inv = inviterFor_(by, same.id); return evPut_(e, same, f, inv ? { by: inv.id } : null); }
     const o = Object.assign({ id: uid_('T'), first, last, phone, age: String(age), ageAt: today_(), groups: '', createdAt: today_(), source: 'event', review: '1', archived: '', invitedBy: '' }, par);
     const inviter = by ? teens.find(x => x.id === by && x.archived !== '1') : null;
     if (inviter && !knownPerson_(o, teens)) o.invitedBy = inviter.id;
@@ -1236,10 +1253,13 @@ function evJoinSite(eid, f) {
     if (t) {
       let parNew = false;
       if (t.isLeader !== '1' && !(String(t.pFirst || '').trim() && digits_(t.pPhone).length >= 10)) { t = update_('Подростки', t, par); parNew = true; }
-      res = evPut_(e, t, f, parNew ? { parNew: '1' } : null);
+      const inv = inviterFor_(f.by, t.id);
+      res = evPut_(e, t, f, Object.assign(parNew ? { parNew: '1' } : {}, inv ? { by: inv.id } : {}));
     } else {
       const o = Object.assign({ id: uid_('T'), first, last, phone, age: String(age), ageAt: today_(), groups: '', createdAt: today_(), source: 'site', review: '1', archived: '', invitedBy: '' }, par);
-      res = evPut_(e, o, f, { isNew: '1', by: '' });
+      const inv = inviterFor_(f.by, o.id);
+      if (inv && !knownPerson_(o, teens)) o.invitedBy = inv.id;
+      res = evPut_(e, o, f, { isNew: '1', by: inv ? inv.id : '' });
       append_('Подростки', o);
       res.isNew = true;
     }
