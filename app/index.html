@@ -100,6 +100,22 @@ select.inp{-webkit-appearance:none;appearance:none;padding:0 40px 0 16px;text-ov
 .rot180{transform:rotate(180deg)}
 .dashgrid{display:flex;flex-direction:column;gap:12px}
 .dashgrid>.card{padding:18px}
+.mc{display:flex;flex-direction:column;gap:14px}
+.mcseg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.mcseg button{min-height:38px;border:0;border-radius:10px;background:transparent;color:var(--mu);font-size:13px;font-weight:600}
+.mcseg button.on{background:var(--card2);color:var(--tx);box-shadow:inset 0 0 0 1px var(--line3)}
+.mcper{display:flex;align-items:center;gap:8px}.mcper .icb{width:40px;height:40px}.mcper .icb:disabled{opacity:.35}
+.mcper>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center}.mcper b{font-size:15px;font-weight:700}
+.mctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mctl>div{display:flex;flex-direction:column;gap:8px;min-height:80px;padding:12px 10px;border-radius:14px;background:var(--card2);border:1px solid var(--line2)}
+.mctl b{font:700 28px/1 Unbounded,Inter,sans-serif}.mctl span{font-size:12px;font-weight:600;color:var(--tx2);line-height:1.25}
+.mcbars{display:flex;align-items:flex-end;gap:6px;height:118px}
+.mcbars>div{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px}
+.mcbars b{font-size:12px;font-weight:700}.mcbars em{font-style:normal;font-size:10.5px;color:var(--mu)}
+.mcbars span{width:100%;max-width:34px;display:flex;flex-direction:column-reverse;gap:2px;border-radius:7px;overflow:hidden}.mcbars i{display:block;width:100%;min-height:0}
+.mcln{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}.mcln:first-child{border-top:0}
+.mcln span{flex:1;min-width:0;display:flex;align-items:center;gap:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mcln span i{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.mcln b{font-weight:700;min-width:22px;text-align:right}.mcln small{flex:0 0 120px;text-align:right;color:var(--mu);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bars{display:flex;align-items:flex-end;gap:8px;height:210px}
 .bars>button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
 .bars>button>b{font-size:13px;font-weight:700}.bars>button>em{font-style:normal;font-size:10px;color:var(--mu);white-space:nowrap}
@@ -763,6 +779,42 @@ function gonePerson(o) {
     `<button class="btn2" data-a="openProf" data-x="${t.id}">${tr('Открыть профиль', 'Open profile')}</button>`);
 }
 function setContact(id, r) { D.contacts = (D.contacts || []).filter(c => c[0] !== id); if (r.date || r.note) D.contacts.push([id, r.date || '', r.by || '', r.note || '', D.today]); buildIdx(); }
+// ---------- сколько встреч проведено: малые группы, собрания, мероприятия ----------
+// проведена = в этот день отмечен хотя бы один человек и день не помечен «Встречи не было»
+const MCP = { m: 1, q: 3, h: 6, y: 12 };
+const ymAdd = (ym, n) => { let y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1 + n; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return y + '-' + String(m + 1).padStart(2, '0'); };
+function meetCard() {
+  const mc = S.mc || (S.mc = { p: 'm', end: '' }), now = String(D.today).slice(0, 7), n = MCP[mc.p];
+  const vg = {}; visibleGroups().forEach(g => vg[g.id] = g);
+  const meets = {}; D.att.forEach(([d, k, m, t]) => {
+    if (IDX.off[d + '|' + k + '|' + m]) return; if (k === 'group' && !vg[m]) return;
+    const key = d + '|' + k + '|' + m; (meets[key] = meets[key] || { d, k, m, ppl: new Set() }).ppl.add(t);
+  });
+  const all = Object.values(meets), first = all.reduce((a, x) => x.d < a ? x.d : a, D.today).slice(0, 7);
+  const end = mc.end && mc.end <= now ? mc.end : now, from = ymAdd(end, -(n - 1)), months = Array.from({ length: n }, (_, i) => ymAdd(from, i));
+  const inP = all.filter(x => x.d.slice(0, 7) >= from && x.d.slice(0, 7) <= end);
+  const cnt = k => inP.filter(x => x.k === k).length;
+  const offs = (D.off || []).filter(o => String(o[0]).slice(0, 7) >= from && String(o[0]).slice(0, 7) <= end && (o[1] !== 'group' || vg[o[2]])).length;
+  const avg = l => l.length ? Math.round(l.reduce((a, x) => a + x.ppl.size, 0) / l.length) : 0;
+  const MON = L() ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] : ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+  const MONF = L() ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] : ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+  const ym = x => [+x.slice(5, 7) - 1, x.slice(0, 4)];
+  const [fm, fy] = ym(from), [em, ey] = ym(end);
+  const title = n === 1 ? MONF[em] + ' ' + ey : MON[fm] + (fy !== ey ? ' ' + fy : '') + ' — ' + MON[em] + ' ' + ey;
+  const sub = n === 1 ? tr('месяц', 'month') : n === 12 ? tr('12 месяцев', '12 months') : n + tr(n === 3 ? ' месяца' : ' месяцев', ' months');
+  const C = { group: 'var(--acc)', service: 'var(--blue)', event: '#B794F6' };
+  const per = months.map(mo => { const l = inP.filter(x => x.d.slice(0, 7) === mo); return { mo, g: l.filter(x => x.k === 'group').length, s: l.filter(x => x.k === 'service').length, e: l.filter(x => x.k === 'event').length }; });
+  const mx = Math.max(1, ...per.map(x => x.g + x.s + x.e));
+  const rows = [].concat(visibleGroups().map(g => { const l = inP.filter(x => x.k === 'group' && x.m === g.id); return [C.group, g.name, l.length, l.length ? tr('в среднем ', 'avg ') + avg(l) + tr(' чел.', '') : '']; }),
+    SVCA().map(v => { const l = inP.filter(x => x.k === 'service' && x.m === v.id); return [C.service, v.name, l.length, l.length ? tr('в среднем ', 'avg ') + avg(l) + tr(' чел.', '') : '']; }).filter(r => r[2] || SVCS().find(v => v.name === r[1])),
+    [(() => { const l = inP.filter(x => x.k === 'event'); const nm = l.map(x => (evById(x.m) || {}).name).filter(Boolean); return [C.event, tr('Мероприятия', 'Events'), l.length, n === 1 && nm.length && nm.length <= 2 ? nm.join(', ') : l.length ? tr('всего пришло ', 'total ') + l.reduce((a, x) => a + x.ppl.size, 0) : '']; })()]);
+  return `<div class="card mc"><div style="font-size:14px;font-weight:600">${tr('Проведено встреч', 'Meetings held')}</div>
+    <div class="mcseg" role="group" aria-label="${tr('Период', 'Period')}">${[['m', tr('Месяц', 'Month')], ['q', tr('3 мес', '3 mo')], ['h', tr('6 мес', '6 mo')], ['y', tr('Год', 'Year')]].map(([k, l]) => `<button class="${mc.p === k ? 'on' : ''}" data-a="mcP" data-x="${k}" aria-pressed="${mc.p === k}">${l}</button>`).join('')}</div>
+    <div class="mcper"><button class="icb" data-a="mcNav" data-x="-1" ${from <= first ? 'disabled' : ''} aria-label="${tr('Раньше', 'Earlier')}">${svg(IC.back, '#F4F4F5', 18, 2.5)}</button><div><b>${esc(title)}</b><span class="xs mut">${sub}</span></div><button class="icb" data-a="mcNav" data-x="1" ${end >= now ? 'disabled' : ''} aria-label="${tr('Позже', 'Later')}">${svg(IC.right, '#F4F4F5', 18, 2.5)}</button></div>
+    <div class="mctl">${[['group', cnt('group'), tr('малых групп', 'small groups')], ['service', cnt('service'), tr('собраний', 'services')], ['event', cnt('event'), tr('мероприятий', 'events')]].map(x => `<div><b style="color:${C[x[0]]}">${x[1]}</b><span>${x[2]}</span></div>`).join('')}</div>
+    ${n > 1 ? `<div class="sec" style="padding:0">${tr('ПО МЕСЯЦАМ', 'BY MONTH')}</div><div class="mcbars">${per.map(x => { const t = x.g + x.s + x.e; return `<div title="${esc(MONF[ym(x.mo)[0]] + ' ' + x.mo.slice(0, 4))}: ${t}"><b>${t}</b><span style="height:${Math.round(t / mx * 84)}px">${t ? `<i style="flex:${x.g};background:${C.group}"></i><i style="flex:${x.s};background:${C.service}"></i><i style="flex:${x.e};background:${C.event}"></i>` : ''}</span><em>${MON[ym(x.mo)[0]]}</em></div>`; }).join('')}</div>` : ''}
+    <div>${rows.map(r => `<div class="mcln"><span><i style="background:${r[0]}"></i>${esc(r[1])}</span><b>${r[2]}</b><small>${esc(r[3])}</small></div>`).join('')}<div class="mcln" style="color:var(--mu)"><span>${tr('Встречи не было', 'No meeting')}</span><b>${offs}</b><small>${offs ? tr('отменены', 'cancelled') : ''}</small></div></div></div>`;
+}
 function viewDash() {
   const groups = visibleGroups();
   const fk = [['all', tr('Всё', 'All')], ...SVCS().map(s => [s.id, s.pl]), ...(groups.length ? [['grp', tr('Малые группы', 'Small groups')]] : []), ['events', tr('События', 'Events')], ...groups.map(g => [g.id, g.name])];
@@ -795,6 +847,7 @@ function viewDash() {
   ${offs.length ? '' : S.dash === 'all' ? `<div class="xs mut">${tr('До цели 50 не хватает ', 'Short of the 50 goal by ') + Math.max(0, 50 - last)}</div>` : ''}` : `<div class="empty">${tr('Пока нет данных', 'No data yet')}</div>`}</div>
   <div class="card" style="display:flex;flex-direction:column;gap:10px"><div style="font-size:14px;font-weight:600">${tr('Группы', 'Groups')}</div>
   ${gs.length ? gs.map(x => `<div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;min-height:28px"><span>${esc(x.g.name)}</span><span style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tx2)">${x.txt}${x.arrow}</span></div>`).join('') : `<div class="xs mut">${tr('Групп пока нет. Добавьте их в «Ещё → Группы».', 'No groups yet. Add them in More → Groups.')}</div>`}</div>
+  ${meetCard()}
   ${bdayCard()}
   ${ageCard()}
   </div>`;
@@ -1519,6 +1572,8 @@ const H = {
     catch (e) { toast(errText(e)); }
   },
   // дашборд
+  mcP(x) { S.mc = { p: x, end: '' }; rerender(); },
+  mcNav(x) { const mc = S.mc, now = String(D.today).slice(0, 7), e = mc.end || now; mc.end = ymAdd(e, (+x) * MCP[mc.p]); if (mc.end > now) mc.end = now; rerender(); },
   dash(x) { const c = document.getElementById('dchips'), sl = c ? c.scrollLeft : 0; S.dash = x; S.bar = null; rerender(); const n = document.getElementById('dchips'); if (n) n.scrollLeft = sl; },
   bar(x) { S.bar = x; rerender(); },
   dayEv(k) { S.ov = { type: 'day', key: k, tab: 0 }; rerender(); },
