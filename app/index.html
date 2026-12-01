@@ -43,7 +43,7 @@ select.inp{-webkit-appearance:none;appearance:none;padding:0 40px 0 16px;text-ov
 .btn2{height:50px;border-radius:14px;border:1px solid var(--line3);background:transparent;color:var(--mu);font-size:15px;font-weight:600;width:100%}
 .btnS{height:40px;border-radius:999px;border:1px solid var(--line3);background:transparent;color:var(--tx);font-size:13px;font-weight:600;padding:0 14px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}.btnS:hover{border-color:var(--acc);color:var(--acc)}
 .btnA{height:44px;border-radius:12px;border:1px solid var(--acc);background:var(--accbg);color:var(--acc);font-size:14px;font-weight:700;padding:0 14px}
-.xb{color:#F2A0A0;transition:background-color .15s ease,box-shadow .15s ease,color .15s ease}
+.xb{color:#F2A0A0;transition:color .15s ease,filter .15s ease}
 .icb{width:44px;height:44px;border-radius:12px;border:none;background:var(--card2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .evadd{height:44px;min-width:60px;padding:0 10px;border-radius:12px;border:1px solid var(--acc);background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;gap:5px;font-size:15px;flex-shrink:0}
 .av.ldr{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #F2C14E}
@@ -188,7 +188,7 @@ select.inp{-webkit-appearance:none;appearance:none;padding:0 40px 0 16px;text-ov
 button,a.btn,a.btn2,a.row,.evacts>*{transition:filter .12s ease,background-color .12s ease,border-color .12s ease,color .12s ease,transform .08s ease}
 @media (hover:hover){
 button:not(:disabled):hover,a.row:hover{filter:brightness(1.32)}
-.xb:not(:disabled):hover{filter:none;color:#FFB4B4;background:rgba(248,113,113,.14)!important;box-shadow:0 0 0 1px rgba(248,113,113,.4),0 0 14px rgba(248,113,113,.35)}
+.xb:not(:disabled):hover{color:#F87171}
 .btn:not(:disabled):hover,a.btn:hover{filter:brightness(1.08)}
 .btn2:not(:disabled):hover{border-color:var(--mu,#A1A1AA);color:var(--tx,#F4F4F5);background:rgba(255,255,255,.04);filter:none}
 button.row:not(:disabled):hover,a.row:hover{border-color:var(--line3,#3A3D46);background:var(--card2,#1B1D23);filter:none}
@@ -1081,7 +1081,7 @@ function evRegsOverlay(o) {
 // ---------- «Позвать друга»: кто записался по ссылке подростка ----------
 async function evFrSet(tid, by) {
   const eid = S.ov.id, r = (D.regs || []).find(x => x[0] === eid && x[1] === tid); if (!r) return; const old = r[5]; r[5] = by; rerender();
-  try { await api('evFriend', { eventId: eid, teenId: tid, by }); toast(by ? tr('Друг привязан', 'Friend linked') : tr('Отвязано', 'Unlinked')); } catch (e) { r[5] = old; rerender(); toast(errText(e)); }
+  try { await api('evFriend', { eventId: eid, teenId: tid, by }); toast(by ? tr('Друг привязан', 'Friend linked') : tr('Убрано из друзей', 'Removed from friends')); } catch (e) { r[5] = old; rerender(); toast(errText(e)); }
 }
 const frMates = (d, id) => d.rg.filter(x => x[5] === id).map(x => x[1]);
 const frLink = (e, id) => evUrl(e.id) + '&by=' + encodeURIComponent(id);
@@ -1104,7 +1104,7 @@ function frSheet(o, d) {
   const ic = p => svg(p, '#E6E8EE', 18, 2);
   return sheet(tr('Друзья · ', 'Friends · ') + esc(first), `
     <div class="sm mut" style="line-height:1.5">${tr('Обещано: ', 'Promised: ')}<b style="color:var(--tx)">+${n}</b> · ${tr('уже записались: ', 'already signed up: ')}<b style="color:var(--tx)">${mates.length}</b></div>
-    <div class="card" style="padding:4px 14px">${mates.map(x => `<div class="frrow"><span class="frav ok">${esc(ini(d.nm(x)))}</span><span class="tx"><b>${esc(d.nm(x))}</b><span class="xs mut">${d.byId[x][4] ? tr('новый · ', 'new · ') : ''}${d.cameIds[x] ? tr('пришёл', 'came') : tr('записан', 'signed up')}</span></span>${ed ? `<button class="xb icb" data-a="evFrUnlink" data-x="${x}" aria-label="${tr('Отвязать', 'Unlink')}" title="${tr('Отвязать', 'Unlink')}">${svg(IC.x, 'currentColor', 18, 2.2)}</button>` : `<span class="frpill ok">✓</span>`}</div>`).join('')}${Array.from({ length: wait }, () => `<div class="frrow"><span class="frav w">+</span><span class="tx"><b>${tr('Друг', 'Friend')}</b><span class="xs mut">${tr('пока не записался', 'not signed up yet')}</span></span><span class="frpill w">${tr('ждём', 'waiting')}</span></div>`).join('')}</div>
+    <div class="card" style="padding:4px 14px">${mates.map(x => `<div class="frrow"><span class="frav ok">${esc(ini(d.nm(x)))}</span><span class="tx"><b>${esc(d.nm(x))}</b><span class="xs mut">${d.byId[x][4] ? tr('новый · ', 'new · ') : ''}${d.cameIds[x] ? tr('пришёл', 'came') : tr('записан', 'signed up')}</span></span>${ed ? `<button class="icb" data-a="evFrUnlink" data-x="${x}" aria-label="${tr('Убрать из друзей', 'Remove from friends')}" title="${tr('Убрать из друзей', 'Remove from friends')}">${svg(IC.trash, '#F87171', 18, 2.2)}</button>` : `<span class="frpill ok">✓</span>`}</div>`).join('')}${Array.from({ length: wait }, () => `<div class="frrow"><span class="frav w">+</span><span class="tx"><b>${tr('Друг', 'Friend')}</b><span class="xs mut">${tr('пока не записался', 'not signed up yet')}</span></span><span class="frpill w">${tr('ждём', 'waiting')}</span></div>`).join('')}</div>
     <div class="fracts">
       <button type="button" data-a="evFrCopy">${ic(EIC.copy)}<span>${tr('Скопировать ссылку для друга', 'Copy the friend’s link')}</span></button>
       ${tel ? `<a href="${sms}">${ic(EIC.share)}<span>${tr('Напомнить по SMS', 'Remind by text')}</span></a>` : `<button type="button" disabled>${ic(EIC.share)}<span>${tr('Напомнить — нет телефона', 'Remind — no phone')}</span></button>`}
