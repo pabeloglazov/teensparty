@@ -193,7 +193,11 @@ button.row:not(:disabled):hover,a.row:hover{border-color:var(--line3,#3A3D46);ba
 .chip:not(:disabled):hover{border-color:var(--mu,#A1A1AA);color:var(--tx,#F4F4F5)}
 .seg button:not(.on):hover{color:var(--tx,#F4F4F5);background:rgba(255,255,255,.05);filter:none}
 .evacts>*:hover{border-color:var(--acc,#FF8A3D);background:var(--accbg,#1C140F);filter:none}
-.evwho:not(:disabled):hover,.evck:hover{background:rgba(255,255,255,.04);filter:none}
+.evfr{flex-shrink:0;align-self:center;margin-right:10px;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border-radius:999px;font:inherit;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;border:1px solid}.evfr.w{background:#2A230C;border-color:#4A3D12;color:#F5C542}.evfr.ok{background:#12251A;border-color:#1F4A2E;color:#4ADE80}
+.frrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.frrow:first-child{border-top:0}.frrow .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.frrow .tx b{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.frav{width:38px;height:38px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}.frav.ok{background:#12251A;color:#4ADE80}.frav.w{border:1.5px dashed var(--line3);color:var(--mu)}.frpill{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap}.frpill.ok{background:#12251A;color:#4ADE80}.frpill.w{background:#2A230C;color:#F5C542}
+.fracts{display:flex;flex-direction:column;gap:8px}.fracts>*{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 14px;border-radius:14px;border:1px solid var(--line2);background:var(--card2);color:var(--tx);font:inherit;font-size:15px;font-weight:600;text-align:left;text-decoration:none;cursor:pointer}.fracts>* span{flex:1;min-width:0}.fracts>*:disabled{opacity:.5;cursor:default}
+.frpk{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 12px;border-radius:14px;border:1px solid var(--line2);background:var(--card);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.evwho:not(:disabled):hover,.evck:hover,.evfr:hover,.frpk:hover,.fracts>*:not(:disabled):hover{background:rgba(255,255,255,.04);filter:none}
 .evtiles button:not(.on):hover,.evcnt:hover,.evcopy:hover{border-color:var(--mu,#A1A1AA);filter:none}
 }
 button:not(:disabled):active,a.btn:active,a.btn2:active{transform:scale(.985)}
@@ -1056,12 +1060,13 @@ function evRegsOverlay(o) {
     ['no', fut || !rg.length ? '—' : d.no.length, tr('не пришли', 'no-show'), !fut && rg.length ? tr('записались, но не были', 'signed up, did not come') : '']];
   const tag = (t, g) => `<span class="evtag ${g ? 'g' : ''}">${esc(t)}</span>`;
   const row = id => { const r = byId[id], t = IDX.teen[id] || {}, came = !!cameIds[id];
-    const ansT = [r && r[2] ? (tab === 'no' ? tr('обещал(а) +', 'promised +') : '+') + evFr(r[2]) : '', r && r[3] ? tr('принесёт: ', 'will bring: ') + r[3] : ''].filter(Boolean).join(' · ');
-    return `<div class="evrow ${came && !fut ? 'on' : ''}"><button class="evwho" data-a="openProf" data-x="${id}" ${IDX.teen[id] ? '' : 'disabled'}><div class="av ${t.isLeader ? 'ldr' : ''}" style="width:36px;height:36px;font-size:13px;flex-shrink:0">${esc(ini(nm(id)))}</div><span class="evtx"><span class="evnm">${esc(nm(id))}</span>${ansT ? `<span class="evans" title="${esc(ansT)}">${esc(ansT)}</span>` : ''}</span></button>${fut || !canMark() ? '' : `<button class="evck" data-a="evCameTg" data-x="${id}" aria-pressed="${came}" aria-label="${came ? tr('Снять отметку «пришёл»', 'Unmark as present') : tr('Отметить: пришёл', 'Mark as present')}"><span style="width:26px;height:26px;border-radius:999px;border:2px solid ${came ? 'var(--acc)' : 'var(--line3)'};background:${came ? 'var(--acc)' : 'transparent'};display:flex;align-items:center;justify-content:center">${came ? svg(IC.check, '#0E0F12', 14, 3.2) : ''}</span></button>`}</div>`; };
+    const chip = r && r[2] && tab !== 'no', inv = r && r[5] && byId[r[5]] ? nm(r[5]).split(' ')[0] : '';
+    const ansT = [r && r[2] && !chip ? tr('обещал(а) +', 'promised +') + evFr(r[2]) : '', inv ? tr('друг: ', 'friend of ') + inv : '', r && r[3] ? tr('принесёт: ', 'will bring: ') + r[3] : ''].filter(Boolean).join(' · ');
+    return `<div class="evrow ${came && !fut ? 'on' : ''}"><button class="evwho" data-a="openProf" data-x="${id}" ${IDX.teen[id] ? '' : 'disabled'}><div class="av ${t.isLeader ? 'ldr' : ''}" style="width:36px;height:36px;font-size:13px;flex-shrink:0">${esc(ini(nm(id)))}</div><span class="evtx"><span class="evnm">${esc(nm(id))}</span>${ansT ? `<span class="evans" title="${esc(ansT)}">${esc(ansT)}</span>` : ''}</span></button>${chip ? frChip(d, id) : ''}${fut || !canMark() ? '' : `<button class="evck" data-a="evCameTg" data-x="${id}" aria-pressed="${came}" aria-label="${came ? tr('Снять отметку «пришёл»', 'Unmark as present') : tr('Отметить: пришёл', 'Mark as present')}"><span style="width:26px;height:26px;border-radius:999px;border:2px solid ${came ? 'var(--acc)' : 'var(--line3)'};background:${came ? 'var(--acc)' : 'transparent'};display:flex;align-items:center;justify-content:center">${came ? svg(IC.check, '#0E0F12', 14, 3.2) : ''}</span></button>`}</div>`; };
   const ansLn = (l, r) => `<div class="evln"><span>${esc(l)}</span><b>${esc(r)}</b></div>`;
   const br = d.reg.filter(id => byId[id][3]), fr = d.reg.filter(id => byId[id][2]), noAns = d.reg.filter(id => !byId[id][3]);
   const ans = () => `${e.askBring || br.length ? `<div class="card" style="padding:14px"><div class="evhd"><span>${tr('Принесут', 'Bringing')}</span><b>${br.length}${tr(' из ', ' of ')}${rg.length}</b></div>${br.map(id => ansLn(nm(id), byId[id][3])).join('') || `<div class="xs mut" style="padding-top:8px">${tr('Пока никто не ответил', 'No answers yet')}</div>`}${br.length && noAns.length ? `<div class="xs mut" style="padding-top:10px;border-top:1px solid var(--line);line-height:1.5">${tr('Не ответили', 'No answer')} · ${noAns.length}: ${esc(noAns.map(nm).join(', '))}</div>` : ''}</div>` : ''}
-    ${e.askFriend || fr.length ? `<div class="card" style="padding:14px"><div class="evhd"><span>${tr('Приведут друзей', 'Bringing friends')}</span><b>+${fr.reduce((a, id) => a + byId[id][2], 0)}</b></div>${fr.map(id => ansLn(nm(id), '+' + byId[id][2])).join('') || `<div class="xs mut" style="padding-top:8px">${tr('Пока никто', 'Nobody yet')}</div>`}</div>` : ''}`;
+    ${e.askFriend || fr.length ? `<div class="card" style="padding:14px"><div class="evhd"><span>${tr('Приведут друзей', 'Bringing friends')}</span><b>+${fr.reduce((a, id) => a + byId[id][2], 0)}</b></div>${fr.length ? `<div class="xs mut" style="padding-bottom:10px;line-height:1.45">${tr('Записались по их ссылкам', 'Signed up with their links')}: ${fr.reduce((a, id) => a + frMates(d, id).length, 0)}. ${tr('Нажми на строку, чтобы напомнить или привязать друга.', 'Tap a row to remind them or link a friend.')}</div>` : ''}${fr.map(id => `<button class="frpk" style="border-radius:0;border-width:1px 0 0;background:none;padding:10px 0;min-height:52px" data-a="evFrOpen" data-x="${id}"><span style="flex:1;min-width:0;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(nm(id))}</span>${frChip(d, id, 1)}</button>`).join('') || `<div class="xs mut" style="padding-top:8px">${tr('Пока никто', 'Nobody yet')}</div>`}</div>` : ''}`;
   const chips = [['list', tr('Список', 'List')]].concat(tab === 'reg' && d.hasAns && rg.length ? [['ans', tr('Ответы', 'Answers')]] : [], d.newN ? [['new', tr('Новые', 'New') + ' · ' + d.newN]] : []);
   return full(esc(e.name), `
     <div class="xs mut">${esc(evDate(e.date))} ${String(e.date || '').slice(0, 4)}${e.time ? ' · ' + esc(t12(e.time)) : ''}</div>
@@ -1069,7 +1074,42 @@ function evRegsOverlay(o) {
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${chips.map(c => `<button class="chip ${view === c[0] ? 'on' : ''}" data-a="evView" data-x="${c[0]}">${c[1]}</button>`).join('')}<span style="flex:1"></span>${d.ids.length ? `<button class="evcopy" data-a="evListCopy" title="${tr('Скопировать список', 'Copy the list')}" aria-label="${tr('Скопировать список', 'Copy the list')}">${svg(EIC.copy, '#E6E8EE', 18, 2)}</button>` : ''}</div>
     ${view === 'ans' ? ans() : `<div style="display:flex;flex-direction:column;gap:6px">${d.ids.map(row).join('') || `<div class="empty">${tab !== 'came' && !fut && !rg.length ? (e.reg ? tr('Для этого события сохранилось только число записавшихся, без имён.', 'Only the number of sign-ups was kept for this event, without names.') : tr('На это событие никто не записывался.', 'Nobody signed up for this event.')) : tab !== 'reg' && fut ? esc(evSoon(e)) : tr('Здесь пока никого', 'Nobody here yet')}</div>`}</div>`}
     <div class="xs mut" style="line-height:1.45">${!canMark() || view === 'ans' ? '' : fut ? esc(evSoon(e)) : tab === 'no' ? tr('Имя открывает профиль. Кружок справа — отметить, если человек всё-таки был.', 'The name opens the profile. The circle on the right marks them as present.') : tr('Имя открывает профиль. Кружок справа — отметка «пришёл», та же, что на вкладке «Отметка».', 'The name opens the profile. The circle on the right is the same “present” mark as on the Check-in tab.')}</div>`,
-    `<div style="display:flex;flex-direction:column;gap:8px">${canMark() && !fut ? `<button class="btn" data-a="evMark" data-x="${e.id}">${tr('Отметить тех, кто не записывался', 'Mark people who did not sign up')}</button>` : ''}${canEv() ? `<button class="btn2" data-a="evShareOpen" data-x="${e.id}">${tr('Ссылка и QR', 'Link and QR')}</button>` : ''}</div>`);
+    `<div style="display:flex;flex-direction:column;gap:8px">${canMark() && !fut ? `<button class="btn" data-a="evMark" data-x="${e.id}">${tr('Отметить тех, кто не записывался', 'Mark people who did not sign up')}</button>` : ''}${canEv() ? `<button class="btn2" data-a="evShareOpen" data-x="${e.id}">${tr('Ссылка и QR', 'Link and QR')}</button>` : ''}</div>`) + (o.fr && byId[o.fr] ? frSheet(o, d) : '');
+}
+// ---------- «Позвать друга»: кто записался по ссылке подростка ----------
+async function evFrSet(tid, by) {
+  const eid = S.ov.id, r = (D.regs || []).find(x => x[0] === eid && x[1] === tid); if (!r) return; const old = r[5]; r[5] = by; rerender();
+  try { await api('evFriend', { eventId: eid, teenId: tid, by }); toast(by ? tr('Друг привязан', 'Friend linked') : tr('Отвязано', 'Unlinked')); } catch (e) { r[5] = old; rerender(); toast(errText(e)); }
+}
+const frMates = (d, id) => d.rg.filter(x => x[5] === id).map(x => x[1]);
+const frLink = (e, id) => evUrl(e.id) + '&by=' + encodeURIComponent(id);
+function frChip(d, id, inline) {
+  const n = +d.byId[id][2] || 0, m = frMates(d, id).length, ok = m >= n;
+  const t = ok ? '✓ +' + evFr(n) : m ? '+' + n + ' · ' + m + tr(' из ', ' of ') + n : '+' + evFr(n) + ' · ' + tr('ждём', 'waiting');
+  return `<${inline ? 'span' : `button type="button" data-a="evFrOpen" data-x="${id}" aria-label="${tr('Друзья', 'Friends')}: ${esc(d.nm(id))}"`} class="evfr ${ok ? 'ok' : 'w'}"${inline ? ' style="margin-right:0"' : ''}>${t}</${inline ? 'span' : 'button'}>`;
+}
+function frSheet(o, d) {
+  const e = d.e, id = o.fr, t = IDX.teen[id] || {}, first = t.first || d.nm(id).split(' ')[0], n = +d.byId[id][2] || 0, mates = frMates(d, id), wait = Math.max(0, n - mates.length), ed = canEv();
+  if (o.pick) {
+    const cand = d.reg.filter(x => x !== id && !d.byId[x][5]);
+    return sheet(tr('Выбрать друга', 'Pick the friend'), `<div class="sm mut" style="line-height:1.5">${tr('Друг ' + first + ' записался сам, без ссылки? Выбери его здесь. Список — те, кто записан на это событие и ещё ни к кому не привязан.', 'Did ' + first + '’s friend sign up without the link? Pick them here. These are people signed up for this event who are not linked to anyone yet.')}</div>
+      <div style="display:flex;flex-direction:column;gap:6px">${cand.map(x => `<button class="frpk" data-a="evFrLink" data-x="${x}"><div class="av" style="width:36px;height:36px;font-size:13px;flex-shrink:0">${esc(ini(d.nm(x)))}</div><span style="flex:1;min-width:0;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(d.nm(x))}</span>${d.byId[x][4] ? `<span class="evtag">${tr('новый', 'new')}</span>` : ''}</button>`).join('') || `<div class="empty">${tr('Все записавшиеся уже привязаны', 'Everyone is already linked')}</div>`}</div>`,
+      `<button class="btn2" data-a="close">${tr('Назад', 'Back')}</button>`);
+  }
+  const ph = String(t.phone || '').replace(/[^\d+]/g, ''), tel = ph ? (ph.length === 10 ? '+1' + ph : ph) : '';
+  const msg = tr('Привет, ' + first + '! Ты собирался(ась) позвать друга на ' + e.name + '. Вот ссылка для него: ', 'Hi ' + first + '! You were going to bring a friend to ' + e.name + '. Here is the link for them: ') + frLink(e, id);
+  const sms = 'sms:' + tel + (/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent(msg);
+  const ic = p => svg(p, '#E6E8EE', 18, 2);
+  return sheet(tr('Друзья · ', 'Friends · ') + esc(first), `
+    <div class="sm mut" style="line-height:1.5">${tr('Обещано: ', 'Promised: ')}<b style="color:var(--tx)">+${n}</b> · ${tr('уже записались: ', 'already signed up: ')}<b style="color:var(--tx)">${mates.length}</b></div>
+    <div class="card" style="padding:4px 14px">${mates.map(x => `<div class="frrow"><span class="frav ok">${esc(ini(d.nm(x)))}</span><span class="tx"><b>${esc(d.nm(x))}</b><span class="xs mut">${d.byId[x][4] ? tr('новый · ', 'new · ') : ''}${d.cameIds[x] ? tr('пришёл', 'came') : tr('записан', 'signed up')}</span></span>${ed ? `<button class="icb" data-a="evFrUnlink" data-x="${x}" aria-label="${tr('Отвязать', 'Unlink')}" title="${tr('Отвязать', 'Unlink')}">${svg(IC.x, '#8B8B94', 18, 2.2)}</button>` : `<span class="frpill ok">✓</span>`}</div>`).join('')}${Array.from({ length: wait }, () => `<div class="frrow"><span class="frav w">+</span><span class="tx"><b>${tr('Друг', 'Friend')}</b><span class="xs mut">${tr('пока не записался', 'not signed up yet')}</span></span><span class="frpill w">${tr('ждём', 'waiting')}</span></div>`).join('')}</div>
+    <div class="fracts">
+      <button type="button" data-a="evFrCopy">${ic(EIC.copy)}<span>${tr('Скопировать ссылку для друга', 'Copy the friend’s link')}</span></button>
+      ${tel ? `<a href="${sms}">${ic(EIC.share)}<span>${tr('Напомнить по SMS', 'Remind by text')}</span></a>` : `<button type="button" disabled>${ic(EIC.share)}<span>${tr('Напомнить — нет телефона', 'Remind — no phone')}</span></button>`}
+      ${ed ? `<button type="button" data-a="evFrPick">${ic(IC.userplus)}<span>${tr('Друг записался сам — выбрать', 'Friend signed up alone — pick')}</span></button>` : ''}
+    </div>
+    <div class="xs mut" style="line-height:1.5">${tr('Подросток видит только имена своих друзей. Телефоны и ответы видят лидеры.', 'The teen sees only their friends’ first names. Phones and answers are for leaders.')}</div>`,
+    `<button class="btn" data-a="close">${tr('Готово', 'Done')}</button>`);
 }
 const evFuture = e => !!e && String(e.date) > String(D.today);
 const evSoon = e => tr('Отмечать пришедших можно с дня события — ', 'You can mark attendance from the event day — ') + evDate(e.date);
@@ -1421,7 +1461,7 @@ const H = {
   // навигация
   tab(x) { S.tab = x; S.more = 'root'; S.ov = null; render(); if (x === 'mark') syncMarks(); },
   moreRoot() { S.more = 'root'; render(); }, goGroups() { S.tab = 'groups'; S.more = 'root'; render(); }, goTasks() { S.more = 'tasks'; render(); }, goRules() { S.more = 'rules'; render(); }, goAccess() { S.more = 'access'; render(); }, goQR() { S.more = 'qr'; render(); },
-  close() { if (S.ov && S.ov.type === 'ageDyn' && S.ov.age != null) { S.ov.age = null; return rerender(); } if (S.ov && S.ov.type === 'prof' && S.ov.menu) { S.ov.menu = null; return rerender(); } if (S.ov && S.ov.type === 'gone' && S.ov.pid) { S.ov.pid = null; return rerender(); } if (S.ov && S.ov.type === 'log' && S.ov.sel != null) { S.ov.sel = null; return rerender(); } if (S.ov && S.ov.type === 'prof' && S.ov.ret && evById(S.ov.ret.id)) { S.ov = S.ov.ret; return rerender(); } S.ov = null; rerender(); },
+  close() { if (S.ov && S.ov.type === 'evRegs' && S.ov.fr) { if (S.ov.pick) S.ov.pick = 0; else S.ov.fr = null; return rerender(); } if (S.ov && S.ov.type === 'ageDyn' && S.ov.age != null) { S.ov.age = null; return rerender(); } if (S.ov && S.ov.type === 'prof' && S.ov.menu) { S.ov.menu = null; return rerender(); } if (S.ov && S.ov.type === 'gone' && S.ov.pid) { S.ov.pid = null; return rerender(); } if (S.ov && S.ov.type === 'log' && S.ov.sel != null) { S.ov.sel = null; return rerender(); } if (S.ov && S.ov.type === 'prof' && S.ov.ret && evById(S.ov.ret.id)) { S.ov = S.ov.ret; return rerender(); } S.ov = null; rerender(); },
   ovToggle(x) { S.ov[x] = !S.ov[x]; rerender(); },
   async teenCode() { const ov = S.ov; try { const r = await api('teenCode', { teenId: ov.id }); if (S.ov === ov) { ov.code = r.code; rerender(); } } catch (e) { toast(errText(e)); } },
   sameAddr() { syncForm(); const ov = S.ov, F = ov.f; if (!ov.sameAddr) { if (!String(F.addr || '').trim()) return toast(tr('Сначала введите адрес подростка', 'Enter the teen’s address first')); ov.sameAddr = true; F.pAddr = F.addr; } else { ov.sameAddr = false; F.pAddr = ''; } rerender(); },
@@ -1600,6 +1640,11 @@ const H = {
   evPeople(id) { S.ov = { type: 'evRegs', id, view: 'list', tab: evRegs(id).length || evFuture(evById(id)) ? 'reg' : 'came' }; rerender(); },
   evTab(x) { S.ov.tab = x; if (S.ov.view !== 'list') S.ov.view = 'list'; rerender(); },
   evView(x) { S.ov.view = x; rerender(); },
+  evFrOpen(x) { S.ov.fr = x; S.ov.pick = 0; rerender(); },
+  evFrPick() { S.ov.pick = 1; rerender(); },
+  evFrCopy() { const e = evById(S.ov.id); copy(tr('Пойдём со мной: ', 'Come with me: ') + e.name + '. ' + tr('Запишись тут: ', 'Sign up here: ') + frLink(e, S.ov.fr)); },
+  evFrLink(x) { S.ov.pick = 0; evFrSet(x, S.ov.fr); },
+  evFrUnlink(x) { evFrSet(x, ''); },
   evListCopy() { copy(evListText(S.ov)); },
   evShareOpen(id) { S.ov = { type: 'evShare', id }; rerender(); evLoadImg(id); },
   async evFormBtn(id) { const e = evById(id); if (!e) return; if (!e.open) { try { await api('editEvent', { id, name: e.name, date: e.date, open: true, askFriend: true }); e.open = true; e.askFriend = true; toast(tr('Регистрация открыта — отправь ссылку или QR', 'Registration is open — send the link or QR')); } catch (err) { return toast(errText(err)); } } H.evShareOpen(id); },
