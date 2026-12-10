@@ -647,6 +647,32 @@ h1 .outline{color:var(--bg);-webkit-text-stroke:2px #E5243B}
 .glstrip #glLab{color:#8A5A68;text-shadow:none}
 .igc{background:linear-gradient(120deg,#E5243B,#C2185B)!important}
 .glb,.glb.big{box-shadow:none!important}
+
+/* 09.12 Valentine pass v2: кружевной край, конфетное сердце с датой, узор из сердечек, поля-плашки */
+.ticket{background:#FFF7F9;box-shadow:0 18px 40px rgba(194,24,91,.16)}
+.ticket::before,.ticket::after{height:18px;background:radial-gradient(circle at 11px 18px,#FFF7F9 8px,transparent 9px) 0 0/22px 18px repeat-x,linear-gradient(90deg,#E5243B,#C2185B)}
+.ticket::after{transform:scaleY(-1)}
+.ticket .part:not(.stub){position:relative;isolation:isolate}
+.ticket .part:not(.stub)::after{content:"";position:absolute;inset:60px 0 0;z-index:-1;opacity:.05;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cpath%20d%3D%27M50%2088C22%2068%208%2052%208%2034%208%2020%2019%2010%2032%2010c8%200%2014%204%2018%2010%204-6%2010-10%2018-10%2013%200%2024%2010%2024%2024%200%2018-14%2034-42%2054z%27%20fill%3D%27%23E5243B%27/%3E%3C/svg%3E") 0 0/34px 34px space;-webkit-mask:linear-gradient(180deg,#000,transparent 85%);mask:linear-gradient(180deg,#000,transparent 85%)}
+.ticket .head{border-radius:0;background:linear-gradient(135deg,#E5243B,#C2185B)}
+.ticket .head .no{background:#fff;color:#C2185B;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.ticket .bigdate{align-items:center;border-bottom:0;padding:18px 0 6px;position:relative}
+.ticket .bigdate .dm{gap:10px;flex:1;min-width:0}
+.ticket .bigdate .dm span:first-child{font-size:clamp(19px,5.4vw,24px);height:auto;line-height:1;color:#3B0A1A;letter-spacing:-.01em}
+.ticket .bigdate .dm span:last-child{display:inline-block;align-self:flex-start;height:auto;line-height:1;padding:7px 12px;border-radius:999px;background:#FFE0E8;color:#C2185B;font-size:12px;letter-spacing:.14em}
+.ticket .bigdate .dd{position:relative;isolation:isolate;flex:none;width:132px;height:120px;display:grid;place-items:center;padding-bottom:16px;box-sizing:border-box;color:#fff;font-size:54px;letter-spacing:-.03em;line-height:1;transform:rotate(-7deg);text-shadow:0 3px 0 rgba(120,10,40,.35);animation:tkBeat 2.4s ease-in-out infinite}
+.ticket .bigdate .dd::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(160deg,#FF5C7A,#E5243B 55%,#B3123A);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cpath%20d%3D%27M50%2088C22%2068%208%2052%208%2034%208%2020%2019%2010%2032%2010c8%200%2014%204%2018%2010%204-6%2010-10%2018-10%2013%200%2024%2010%2024%2024%200%2018-14%2034-42%2054z%27%20fill%3D%27%23000%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cpath%20d%3D%27M50%2088C22%2068%208%2052%208%2034%208%2020%2019%2010%2032%2010c8%200%2014%204%2018%2010%204-6%2010-10%2018-10%2013%200%2024%2010%2024%2024%200%2018-14%2034-42%2054z%27%20fill%3D%27%23000%27/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 10px 14px rgba(229,36,59,.35))}
+.ticket .bigdate .dd::after{content:"";position:absolute;right:-8px;top:-4px;width:34px;height:34px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cpath%20d%3D%27M50%2088C22%2068%208%2052%208%2034%208%2020%2019%2010%2032%2010c8%200%2014%204%2018%2010%204-6%2010-10%2018-10%2013%200%2024%2010%2024%2024%200%2018-14%2034-42%2054z%27%20fill%3D%27%23FF8FA3%27/%3E%3C/svg%3E") center/contain no-repeat;transform:rotate(18deg);animation:tkFloat 3s ease-in-out infinite}
+@keyframes tkBeat{0%,100%{transform:rotate(-7deg) scale(1)}12%{transform:rotate(-7deg) scale(1.07)}24%{transform:rotate(-7deg) scale(.98)}36%{transform:rotate(-7deg) scale(1.04)}}
+@keyframes tkFloat{0%,100%{transform:rotate(18deg) translateY(0)}50%{transform:rotate(8deg) translateY(-6px)}}
+@media (min-width:900px){.ticket .bigdate .dd{width:176px;height:160px;font-size:72px;padding-bottom:20px}.ticket .bigdate .dm span:first-child{font-size:28px}}
+@media (prefers-reduced-motion:reduce){.ticket .bigdate .dd,.ticket .bigdate .dd::after{animation:none}}
+.ticket .tfx{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.ticket .tfx .f{background:#fff;border:1.5px solid #F3C2CF;border-radius:16px;padding:12px 14px;gap:6px}
+.ticket .tfx .f .k{color:#C2185B;font-size:11px}
+.ticket .tfx .big{font-size:20px;color:#3B0A1A}
+.ticket .tfx .addr{font-size:14px;line-height:1.25;text-decoration:none;color:#3B0A1A}
+.ticket .perf{background-image:radial-gradient(circle,#E5243B 2.2px,transparent 2.6px);background-size:14px 6px;background-position:0 11px}
 </style>
 
 <main class="page">
@@ -696,8 +722,8 @@ h1 .outline{color:var(--bg);-webkit-text-stroke:2px #E5243B}
           <span class="dm"><span data-i="monthV">FEBRUARY</span><span data-i="dayV">SUNDAY</span></span>
           <span class="dd">14</span>
         </div>
-        <div class="f"><span class="k" data-i="doors">START</span><span class="big" data-i="timeV">SOON</span></div>
-        <div class="f"><span class="k" data-i="venue">ADDRESS</span><span class="addr" data-i="tba">ANNOUNCED SOON</span></div>
+        <div class="tfx"><div class="f"><span class="k" data-i="doors">START</span><span class="big" data-i="timeV">SOON</span></div>
+        <div class="f"><span class="k" data-i="venue">ADDRESS</span><span class="addr" data-i="tba">ANNOUNCED SOON</span></div></div>
       </div>
       <div class="perf" aria-hidden="true"></div>
       <div class="part stub">
