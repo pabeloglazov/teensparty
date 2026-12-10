@@ -743,6 +743,11 @@ h1 .outline{color:var(--bg);-webkit-text-stroke:2px #E5243B}
   .rgrid img:hover{transform:translateY(-8px)!important;box-shadow:0 16px 28px rgba(59,10,26,.22)}
 }
 @media (prefers-reduced-motion:reduce){.hb,.rgrid img{transition:none}}
+
+/* 09.12: подарки ровные; при наведении плавно поднимаются и светятся */
+.glgrid .glh{--r:0deg;transform:none;animation-fill-mode:backwards;transition:transform .4s cubic-bezier(.3,1.4,.5,1),filter .4s ease}
+@media (hover:hover){.glgrid .glh:hover{transform:translateY(-8px) scale(1.06);filter:drop-shadow(0 0 10px rgba(255,143,163,.95)) drop-shadow(0 0 22px rgba(229,36,59,.45))}}
+.glgrid .glh:focus-visible{filter:drop-shadow(0 0 10px rgba(255,143,163,.95))}
 </style>
 
 <main class="page">
