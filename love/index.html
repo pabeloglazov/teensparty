@@ -710,7 +710,7 @@ h1 .outline{color:var(--bg);-webkit-text-stroke:2px #E5243B}
 .glgrid .glh{position:relative;left:auto;top:auto;transform:rotate(var(--r,0deg));transform-origin:50% 100%;padding:0;justify-self:center;animation:gPop .5s cubic-bezier(.3,1.5,.5,1) both;animation-delay:var(--dl,0s)}
 .glgrid .glh::before{display:none}
 .glgrid .glh:hover{transform:rotate(0) translateY(-6px) scale(1.06)}
-.glgrid .glh.away{opacity:0}
+.glgrid .glh.away{visibility:hidden}
 .glgrid .glb{--w:clamp(70px,8.6vw,96px)}
 @keyframes gPop{from{opacity:0;transform:translateY(16px) scale(.6) rotate(var(--r,0deg))}to{opacity:1}}
 .gfly{position:fixed;inset:0;z-index:90;display:grid;place-items:center;perspective:1400px;background:rgba(59,10,26,0);transition:background .5s;-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}
@@ -1660,7 +1660,7 @@ ONLY</span></div>
       keys().forEach(function(t){ var m = st.mine[t.bk]; if(m){ by[m.i] = {i:m.i, n:m.n, w:m.w, c:m.c, p:m.p, mine:true, status:m.status}; if(m.i > max) max = m.i; if(m.i > last) last = m.i; } });
       var ids = Object.keys(by).map(Number).sort(function(p, q){ return p - q; }), h = '<div class="glgrid">', lit = 0;
       ids.forEach(function(i){ var b = by[i]; if(!b.mine || b.status === 'ok') lit++;
-        h += '<button type="button" class="glh' + (b.mine && b.status !== 'ok' ? ' pend' : '') + '" style="--r:' + (((i * 37) % 13) - 6) + 'deg;--dl:' + ((i % 10) * 0.05) + 's" data-i="' + i + '" aria-label="' + esc(b.n) + '">' + face(b) + '</button>'; });
+        h += '<button type="button" class="glh' + (b.mine && b.status !== 'ok' ? ' pend' : '') + (FLI === i ? ' away' : '') + '" style="--r:' + (((i * 37) % 13) - 6) + 'deg;--dl:' + ((i % 10) * 0.05) + 's" data-i="' + i + '" aria-label="' + esc(b.n) + '">' + face(b) + '</button>'; });
       h += '</div>';
       G.innerHTML = h; G._by = by;
       document.getElementById('glH').textContent = D2.h; document.getElementById('glLead').textContent = D2.lead;
@@ -1674,7 +1674,7 @@ ONLY</span></div>
       var k = keys(), list = k.length ? k : [null];
       list.forEach(function(t, n){ post('balls', [EVENT_ID, t ? t.bk : '']).then(function(j){ if(!j.ok) return; if(n === 0) st.balls = j.data.balls || []; if(t){ if(j.data.mine) st.mine[t.bk] = j.data.mine; else delete st.mine[t.bk]; } draw(); }).catch(function(){}); });
     }
-    var FL = null;
+    var FL = null, FLI = -1;
     function view(i){ var b = G._by[i]; if(!b) return; var D2 = d(), src = G.querySelector('.glh[data-i="' + i + '"] .glb');
       if(FL) FL.remove();
       FL = document.createElement('div'); FL.className = 'gfly'; FL.setAttribute('role', 'dialog'); FL.setAttribute('aria-modal', 'true');
@@ -1685,14 +1685,19 @@ ONLY</span></div>
         '<span class="gfh">♥</span></div></div><button type="button" class="gfc" aria-label="' + D2.close + '">×</button>';
       document.body.appendChild(FL);
       var X = FL.querySelector('.gfx'), r = src ? src.getBoundingClientRect() : null, W = X.offsetWidth;
-      var from = r ? 'translate(' + (r.left + r.width / 2 - innerWidth / 2) + 'px,' + (r.top + r.height / 2 - innerHeight / 2) + 'px) scale(' + (r.width / W * 1.1) + ') rotateY(0deg)' : 'scale(.2)';
-      X.style.transition = 'none'; X.style.transform = from; void X.offsetWidth; X.style.transition = ''; FL._from = from; if(src) src.closest('.glh').classList.add('away');
+      var from = r ? 'translate(' + (r.left + r.width / 2 - innerWidth / 2) + 'px,' + (r.top + r.height / 2 - innerHeight / 2) + 'px) scale(' + (r.width / (FL.querySelector('.gff .glb').offsetWidth || W)) + ') rotateY(0deg)' : 'scale(.2)';
+      X.style.transition = 'none'; X.style.transform = from; void X.offsetWidth; X.style.transition = ''; FL._from = from; FL._i = i; FLI = i; if(src) src.closest('.glh').classList.add('away');
       requestAnimationFrame(function(){ requestAnimationFrame(function(){ FL.classList.add('on'); X.style.transform = ''; }); });
       FL.addEventListener('click', function(e){ if(e.target.closest('[data-a="edit"]')){ shut(true); open(); } else if(!e.target.closest('.gfb') || e.target.closest('.gfc')) shut(); });
       track('ball_view'); }
     function shut(now){ if(!FL) return; var f = FL, X = f.querySelector('.gfx'); FL = null;
       var back = function(){ f.remove(); G.querySelectorAll('.glh.away').forEach(function(x){ x.classList.remove('away'); }); };
-      if(now){ back(); return; } f.classList.remove('on'); X.style.transform = f._from; setTimeout(back, 1000); }
+      if(now){ FLI = -1; back(); return; }
+      var s2 = G.querySelector('.glh[data-i="' + f._i + '"] .glb'), to = f._from;
+      if(s2){ var r2 = s2.getBoundingClientRect(), W2 = X.offsetWidth; to = 'translate(' + (r2.left + r2.width / 2 - innerWidth / 2) + 'px,' + (r2.top + r2.height / 2 - innerHeight / 2) + 'px) scale(' + (r2.width / (f.querySelector('.gff .glb').offsetWidth || W2)) + ') rotateY(0deg)'; }
+      f.classList.remove('on'); X.style.transform = to;
+      var done = false, fin = function(){ if(done) return; done = true; FLI = -1; back(); };
+      X.addEventListener('transitionend', function(e){ if(e.target === X && e.propertyName === 'transform') fin(); }); setTimeout(fin, 1400); }
     document.addEventListener('keydown', function(e){ if(e.key === 'Escape') shut(); });
     function form(){ var D2 = d(), f = st.f, k = keys();
       FB.innerHTML = (k.length > 1 ? '<div class="step"><label>' + D2.whose + '</label><div class="rgseg" style="grid-template-columns:repeat(' + Math.min(k.length, 3) + ',1fr)">' + k.map(function(t, n){ return '<button type="button" data-a="who" data-x="' + n + '" class="' + (n === st.who ? 'on' : '') + '">' + esc(t.n) + '</button>'; }).join('') + '</div></div>' : '') +
