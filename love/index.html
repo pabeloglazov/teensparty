@@ -733,6 +733,16 @@ h1 .outline{color:var(--bg);-webkit-text-stroke:2px #E5243B}
 .gfc{position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;width:44px;height:44px;border:0;border-radius:12px;background:#E5243B;color:#fff;font-size:26px;cursor:pointer;opacity:0;transition:opacity .3s .4s}
 .gfly.on .gfc{opacity:1}
 @media (prefers-reduced-motion:reduce){.gfx{transition:none}.glgrid .glh{animation:none}}
+
+/* 09.12: наведение мышкой — сердца и фото плавно приподнимаются; номер сердца на пересечении ленточек */
+.hb .no{top:43%}
+@media (hover:hover){
+  .hb{transition:transform .35s cubic-bezier(.3,1.4,.5,1),filter .35s}
+  .hb:hover{transform:translateY(-10px);filter:drop-shadow(0 14px 14px rgba(142,19,48,.18))}
+  .rgrid img{transition:transform .35s cubic-bezier(.3,1.3,.5,1),box-shadow .35s}
+  .rgrid img:hover{transform:translateY(-8px)!important;box-shadow:0 16px 28px rgba(59,10,26,.22)}
+}
+@media (prefers-reduced-motion:reduce){.hb,.rgrid img{transition:none}}
 </style>
 
 <main class="page">
