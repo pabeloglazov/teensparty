@@ -911,7 +911,7 @@ function importTeensParty(dry) {
 // --- сопоставление имён: транслит, уменьшительные, опечатки ---
 const NICK_ = [['aleksei','alexei','aleksey','alexey','alex','alek','lesha','lesa','alesha','sasha','sasa','aleksandr','alexander','aleksandra','alexandra','sanya','oleksii','oleksandr'],
   ['mikhail','mihail','misha','misa','michael','mykhailo'],['anna','ana','anya','ania','anka','annie','hanna'],['sofiya','sofia','sofa','sonya','sonia','sophia'],
-  ['ivan','vanya','vania','ivanko'],['dmitrii','dmitry','dima','dmytro'],['maksim','maxim','maksym','max','maks'],['ekaterina','katya','katia','kate','katerina','kateryna'],
+  ['ivan','vanya','vania','ivanko'],['dmitrii','dmitry','dima','dmytro'],['maksim','maxim','maksym','max','maks'],['ekaterina','katya','katia','kate','katerina','kateryna','keit','kati','katy','katie','katiusha'],
   ['anastasiia','anastasia','nastya','nastia'],['elena','lena','olena','helen'],['timofei','timofey','tima','tymofii','tim'],['daniil','daniel','danya','dania','danylo','dan'],
   ['mariia','maria','masha','mary'],['elizaveta','liza'],['nikolai','kolya'],['pavel','pasha','pavlo','paul'],['vasilina','vasylyna'],['iliia','ilia','ilya','illia'],['artem','artemii','tema'],
   ['yuliia','yulia','julia'],['olga','olia','olya'],['viktoriia','viktoria','vika'],['khrystyna','kristina','christina'],['mark','marko'],['kamila','camila'],['nelli','nelly']];
@@ -1276,7 +1276,7 @@ function evTicket(eid, phone, name) {
     const same = (a, b) => { const x = lat_(a), y = lat_(b); if (!x || !y) return false; if (x === y) return true; const n = nickOf_(a); return n >= 0 && n === nickOf_(b); };
     const rg = regs_().filter(r => r.eventId === e.id), byId = {}; rows_('Подростки').forEach(t => { byId[t.id] = t; });
     const out = [];
-    rg.forEach((r, i) => { const t = byId[r.teenId]; if (t && (digits_(t.phone) === ph || digits_(t.pPhone) === ph) && same(nm, t.first)) out.push({ first: t.first, no: i + 1, friends: +r.friends || 0, bk: ballKey_(t.id, e.id) }); });
+    rg.forEach((r, i) => { const t = byId[r.teenId]; if (t && (digits_(t.phone) === ph || digits_(t.pPhone) === ph) && (same(nm, t.first) || sameFirst_(nm, t.first))) out.push({ first: t.first, no: i + 1, friends: +r.friends || 0, bk: ballKey_(t.id, e.id) }); });
     if (!out.length) { tries_('tk:' + ph, true); return { found: false }; }
     return { found: true, tickets: out };
   });
