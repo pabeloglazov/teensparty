@@ -220,6 +220,7 @@ button.row:not(:disabled):hover,a.row:hover{border-color:var(--line3,#3A3D46);ba
 .evtiles button:not(.on):hover,.evcnt:hover,.evcopy:hover{border-color:var(--mu,#A1A1AA);filter:none}
 }
 button:not(:disabled):active,a.btn:active,a.btn2:active{transform:scale(.985)}
+.evdel{width:48px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:none;border:0;border-left:1px solid var(--line);padding:0;cursor:pointer;color:var(--mu)}.evdel:hover{color:#EF4444}.evdelgo{flex-shrink:0;display:flex;align-items:center;padding:0 14px;background:#EF4444;border:0;color:#fff;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1118,7 +1119,7 @@ function evRegsOverlay(o) {
   const row = id => { const r = byId[id], t = IDX.teen[id] || {}, came = !!cameIds[id];
     const chip = r && r[2] && tab !== 'no', inv = r && r[5] && byId[r[5]] ? nm(r[5]).split(' ')[0] : '';
     const ansT = [r && r[2] && !chip ? tr('обещал(а) +', 'promised +') + evFr(r[2]) : '', inv ? tr('друг: ', 'friend of ') + inv : '', r && r[3] ? tr('принесёт: ', 'will bring: ') + r[3] : ''].filter(Boolean).join(' · ');
-    return `<div class="evrow ${came && !fut ? 'on' : ''}"><button class="evwho" data-a="openProf" data-x="${id}" ${IDX.teen[id] ? '' : 'disabled'}><div class="av ${t.isLeader ? 'ldr' : ''}" style="width:36px;height:36px;font-size:13px;flex-shrink:0">${esc(ini(nm(id)))}</div><span class="evtx"><span class="evnm">${esc(nm(id))}</span>${ansT ? `<span class="evans" title="${esc(ansT)}">${esc(ansT)}</span>` : ''}</span></button>${chip ? frChip(d, id) : ''}${fut || !canMark() ? '' : `<button class="evck" data-a="evCameTg" data-x="${id}" aria-pressed="${came}" aria-label="${came ? tr('Снять отметку «пришёл»', 'Unmark as present') : tr('Отметить: пришёл', 'Mark as present')}"><span style="width:26px;height:26px;border-radius:999px;border:2px solid ${came ? 'var(--acc)' : 'var(--line3)'};background:${came ? 'var(--acc)' : 'transparent'};display:flex;align-items:center;justify-content:center">${came ? svg(IC.check, '#0E0F12', 14, 3.2) : ''}</span></button>`}</div>`; };
+    return `<div class="evrow ${came && !fut ? 'on' : ''}"><button class="evwho" data-a="openProf" data-x="${id}" ${IDX.teen[id] ? '' : 'disabled'}><div class="av ${t.isLeader ? 'ldr' : ''}" style="width:36px;height:36px;font-size:13px;flex-shrink:0">${esc(ini(nm(id)))}</div><span class="evtx"><span class="evnm">${esc(nm(id))}</span>${ansT ? `<span class="evans" title="${esc(ansT)}">${esc(ansT)}</span>` : ''}</span></button>${chip ? frChip(d, id) : ''}${tab === 'reg' && r && canEv() ? (o.del === id ? `<button class="evdelgo" data-a="evUnregGo" data-x="${id}">${tr('Снять запись', 'Remove')}</button><button class="evdel" data-a="evUnregNo" aria-label="${tr('Отмена', 'Cancel')}">${svg(IC.x, 'currentColor', 16, 2.5)}</button>` : `<button class="evdel" data-a="evUnregAsk" data-x="${id}" title="${tr('Снять запись с события', 'Remove sign-up from this event')}" aria-label="${tr('Снять запись с события', 'Remove sign-up from this event')}">${svg(IC.trash, 'currentColor', 17, 2)}</button>`) : ''}${fut || !canMark() ? '' : `<button class="evck" data-a="evCameTg" data-x="${id}" aria-pressed="${came}" aria-label="${came ? tr('Снять отметку «пришёл»', 'Unmark as present') : tr('Отметить: пришёл', 'Mark as present')}"><span style="width:26px;height:26px;border-radius:999px;border:2px solid ${came ? 'var(--acc)' : 'var(--line3)'};background:${came ? 'var(--acc)' : 'transparent'};display:flex;align-items:center;justify-content:center">${came ? svg(IC.check, '#0E0F12', 14, 3.2) : ''}</span></button>`}</div>`; };
   const ansLn = (l, r) => `<div class="evln"><span>${esc(l)}</span><b>${esc(r)}</b></div>`;
   const br = d.reg.filter(id => byId[id][3]), fr = d.reg.filter(id => byId[id][2]), noAns = d.reg.filter(id => !byId[id][3]);
   const ans = () => `${e.askBring || br.length ? `<div class="card" style="padding:14px"><div class="evhd"><span>${tr('Принесут', 'Bringing')}</span><b>${br.length}${tr(' из ', ' of ')}${rg.length}</b></div>${br.map(id => ansLn(nm(id), byId[id][3])).join('') || `<div class="xs mut" style="padding-top:8px">${tr('Пока никто не ответил', 'No answers yet')}</div>`}${br.length && noAns.length ? `<div class="xs mut" style="padding-top:10px;border-top:1px solid var(--line);line-height:1.5">${tr('Не ответили', 'No answer')} · ${noAns.length}: ${esc(noAns.map(nm).join(', '))}</div>` : ''}</div>` : ''}
@@ -1702,6 +1703,14 @@ const H = {
   async exitAs() { setHash('#/more/access'); S.as = null; S.ov = null; S.tab = 'more'; S.more = 'access'; D = null; render(); await load(); },
   evPeople(id) { S.ov = { type: 'evRegs', id, view: 'list', tab: evRegs(id).length || evFuture(evById(id)) ? 'reg' : 'came' }; rerender(); },
   evTab(x) { S.ov.tab = x; if (S.ov.view !== 'list') S.ov.view = 'list'; rerender(); },
+  evUnregAsk(tid) { S.ov.del = tid; rerender(); },
+  evUnregNo() { S.ov.del = null; rerender(); },
+  async evUnregGo(tid) {
+    if (!canEv()) return; const eid = S.ov.id, keep = (D.regs || []).filter(r => r[0] === eid && r[1] === tid); if (!keep.length) return;
+    D.regs = D.regs.filter(r => !(r[0] === eid && r[1] === tid)); S.ov.del = null; rerender();
+    try { await api('evUnreg', { eventId: eid, teenId: tid }); toast(tr('Запись снята. Карточка осталась в базе', 'Sign-up removed. The card stays in the database')); }
+    catch (e) { D.regs = D.regs.concat(keep); rerender(); toast(errText(e)); }
+  },
   evView(x) { S.ov.view = x; rerender(); },
   evsPast() { S.evPast = !S.evPast; rerender(); },
   evFrOpen(x) { S.ov.fr = x; S.ov.pick = 0; rerender(); },
