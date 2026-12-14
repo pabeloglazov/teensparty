@@ -1165,7 +1165,7 @@ function swSnap_(e) {
   const has = n => ss_().getSheetByName(n);
   const rows = has('Свитеры') ? rows_('Свитеры').filter(x => x.eventId === e.id) : [];
   const votes = {}; (has('Звёзды') ? rows_('Звёзды') : []).forEach(v => { if (v.eventId === e.id) votes[v.teenId] = v.swId; });
-  const snap = { closed: swClosed_(e.id), rows: rows.map((x, i) => ({ id: x.id, no: i + 1, t: x.teenId, n: x.name, st: x.status, v: x.v })), votes: votes };
+  const snap = { closed: swClosed_(e.id), rows: rows.map((x, i) => ({ id: x.id, no: i + 1, t: x.teenId, n: x.name, st: x.status === 'okw' ? 'ok' : x.status, v: x.v, nw: x.status === 'okw' ? 1 : 0, pv: x.ts })), votes: votes };
   try { c.put(k, JSON.stringify(snap), 5); } catch (err) {}
   return snap;
 }
@@ -1191,7 +1191,7 @@ function sweaters(eid, bk, token) {
     const ok = snap.rows.filter(x => x.st === 'ok').map(x => ({ id: x.id, no: x.no, n: x.n, s: n[x.id] || 0, v: x.v }));
     const mine = me ? snap.rows.find(x => x.t === me) : null;
     const top = ok.slice().sort((a, b) => b.s - a.s || a.no - b.no).slice(0, 3).map(x => ({ no: x.no, n: x.n, s: x.s }));
-    return { phase: ph, test: test, closed: snap.closed, list: ph === 'live' ? ok : [], top: snap.closed || ph === 'past' ? top : [], mine: mine && ph === 'live' ? { id: mine.id, no: mine.no, st: mine.st, v: mine.v, s: n[mine.id] || 0 } : null, my: me && ok.some(x => x.id === snap.votes[me]) ? snap.votes[me] : '', stars: Object.keys(n).reduce((a, k) => a + n[k], 0), me: !!me, lead: !!(w && w.lead), name: w && w.lead ? w.name : '' };
+    return { phase: ph, test: test, closed: snap.closed, list: ph === 'live' ? ok : [], top: snap.closed || ph === 'past' ? top : [], mine: mine && ph === 'live' ? { id: mine.nw ? mine.id + '_n' : mine.id, sid: mine.id, rep: !!mine.nw, no: mine.no, st: mine.nw ? 'wait' : mine.st, v: mine.nw ? mine.pv : mine.v, s: n[mine.id] || 0 } : null, my: me && ok.some(x => x.id === snap.votes[me]) ? snap.votes[me] : '', stars: Object.keys(n).reduce((a, k) => a + n[k], 0), me: !!me, lead: !!(w && w.lead), name: w && w.lead ? w.name : '' };
   });
 }
 function sweaterPhotos(eid, bk, ids, token) {
@@ -1200,7 +1200,7 @@ function sweaterPhotos(eid, bk, ids, token) {
     if (token) { try { auth_(token); lead = true; } catch (x) {} }
     try { if (bk) { const w = swWho_(e, bk, ''); if (w) { me = w.id; if (w.lead) lead = true; } } } catch (x) {}
     if (!lead && swPhase_(e) !== 'live') return [];
-    const want = (ids || []).slice(0, 12).map(String).filter(id => { const r = snap.rows.find(x => x.id === id); return r && (lead || ((r.st === 'ok' || r.t === me) && !swTest_(r.t))); });
+    const want = (ids || []).slice(0, 12).map(String).filter(id => { const nw = /_n$/.test(id), r = snap.rows.find(x => x.id === id.replace(/_n$/, '')); if (!r || (nw && !r.nw)) return false; return lead || ((nw ? r.t === me : (r.st === 'ok' || r.t === me)) && !swTest_(r.t)); });
     const c = CacheService.getScriptCache(), got = c.getAll(want.map(id => 'swp:' + id)), out = [], miss = [];
     want.forEach(id => { const p = got['swp:' + id]; if (p) out.push({ id: id, p: p }); else miss.push(id); });
     if (miss.length && ss_().getSheetByName('Свитеры фото')) { const all = rows_('Свитеры фото'), put = {};
@@ -1226,6 +1226,13 @@ function sweaterPut(eid, bk, photo, token) {
     else { const t = rows_('Подростки').find(x => x.id === id) || {}; name = (String(t.first || '').trim() + ' ' + String(t.last || '').trim().charAt(0) + (t.last ? '.' : '')).trim() || 'Гость'; }
     swSheets_(); const cur = rows_('Свитеры').find(x => x.eventId === e.id && x.teenId === id), v = String(Date.now());
     let sid;
+    if (cur && (cur.status === 'ok' || cur.status === 'okw')) {
+      sid = cur.id; update_('Свитеры', cur, { name: name, status: 'okw', ts: v });
+      const pn = rows_('Свитеры фото').find(x => x.id === sid + '_n');
+      if (pn) update_('Свитеры фото', pn, { photo: photo }); else append_('Свитеры фото', { id: sid + '_n', photo: photo });
+      try { CacheService.getScriptCache().put('swp:' + sid + '_n', photo, 21600); } catch (x) {}
+      swDrop_(e.id); return { id: sid + '_n' };
+    }
     if (cur) { sid = cur.id; update_('Свитеры', cur, { name: name, status: 'wait', v: v, ts: v, by: '' }); }
     else { sid = uid_('SW'); append_('Свитеры', { id: sid, eventId: e.id, teenId: id, name: name, status: 'wait', v: v, ts: v, by: '' }); }
     const ph = rows_('Свитеры фото').find(x => x.id === sid);
@@ -1238,7 +1245,7 @@ function sweaterVote(eid, bk, swId, token) {
   return out_(() => lock_(() => {
     const e = evGet_(eid), w = swWho_(e, bk, token); swCan_(e, w); const id = w.id;
     swSheets_(); swId = String(swId || '');
-    if (swId) { const r = rows_('Свитеры').find(x => x.id === swId && x.eventId === e.id); if (!r || r.status !== 'ok' || (!w.lead && swTest_(r.teenId))) throw new Error('not_found'); if (r.teenId === id) throw new Error('self'); }
+    if (swId) { const r = rows_('Свитеры').find(x => x.id === swId && x.eventId === e.id); if (!r || (r.status !== 'ok' && r.status !== 'okw') || (!w.lead && swTest_(r.teenId))) throw new Error('not_found'); if (r.teenId === id) throw new Error('self'); }
     const cur = rows_('Звёзды').find(x => x.eventId === e.id && x.teenId === id);
     if (cur && !swId) delete_('Звёзды', [cur._row]);
     else if (cur) update_('Звёзды', cur, { swId: swId, ts: String(Date.now()) });
@@ -1248,12 +1255,22 @@ function sweaterVote(eid, bk, swId, token) {
 }
 function sweatersAdmin(token, eid) {
   return out_(() => { READS_ONCE_ = true; auth_(token); const e = evGet_(eid), snap = swSnap_(e), n = swCount_(snap);
-    return { phase: swPhase_(e), closed: snap.closed, tests: snap.rows.filter(x => swTest_(x.t)).length + Object.keys(snap.votes).filter(swTest_).length, list: snap.rows.map(x => ({ id: x.id, no: x.no, n: x.n, st: x.st, v: x.v, s: n[x.id] || 0, test: swTest_(x.t) })) }; });
+    return { phase: swPhase_(e), closed: snap.closed, tests: snap.rows.filter(x => swTest_(x.t)).length + Object.keys(snap.votes).filter(swTest_).length, list: snap.rows.map(x => ({ id: x.id, no: x.no, n: x.n, st: x.st, v: x.v, s: n[x.id] || 0, test: swTest_(x.t) })).concat(snap.rows.filter(x => x.nw).map(x => ({ id: x.id + '_n', no: x.no, n: x.n, st: 'wait', v: x.pv, s: n[x.id] || 0, test: swTest_(x.t), rep: true }))) }; });
 }
 function sweaterMod(token, id, status) {
   return out_(() => lock_(() => {
     const me = auth_(token); if (['ok', 'no', 'wait'].indexOf(status) < 0) throw new Error('bad_status');
-    swSheets_(); const r = rows_('Свитеры').find(x => x.id === id); if (!r) throw new Error('not_found');
+    swSheets_(); const nw = /_n$/.test(String(id)), r = rows_('Свитеры').find(x => x.id === String(id).replace(/_n$/, '')); if (!r) throw new Error('not_found');
+    if (nw) { // решение по новому фото: «ок» — заменить старое, иначе оставить старое; звёзды не трогаем
+      if (r.status !== 'okw') throw new Error('not_found');
+      const pn = rows_('Свитеры фото').find(x => x.id === r.id + '_n'), c = CacheService.getScriptCache();
+      if (status === 'ok' && pn) { const po = rows_('Свитеры фото').find(x => x.id === r.id); if (po) update_('Свитеры фото', po, { photo: pn.photo }); else append_('Свитеры фото', { id: r.id, photo: pn.photo });
+        try { c.put('swp:' + r.id, pn.photo, 21600); } catch (x) {} update_('Свитеры', r, { status: 'ok', v: String(Date.now()), by: me.email }); }
+      else update_('Свитеры', r, { status: 'ok', by: me.email });
+      const p2 = rows_('Свитеры фото').find(x => x.id === r.id + '_n'); if (p2) delete_('Свитеры фото', [p2._row]); try { c.remove('swp:' + r.id + '_n'); } catch (x) {}
+      swDrop_(r.eventId); return true; }
+    if (r.status === 'okw' && status === 'ok') return true;
+    if (r.status === 'okw' && status !== 'ok') { const p2 = rows_('Свитеры фото').find(x => x.id === r.id + '_n'); if (p2) delete_('Свитеры фото', [p2._row]); }
     update_('Свитеры', r, { status: status, by: me.email }); swDrop_(r.eventId); return true;
   }));
 }
@@ -1262,7 +1279,7 @@ function sweaterClose(token, eid, on, kind) {
   return out_(() => lock_(() => { auth_(token); const e = evGet_(eid), p = PropertiesService.getScriptProperties();
     if (kind === 'clear') {
       swSheets_(); const rows = rows_('Свитеры').filter(x => x.eventId === e.id && swTest_(x.teenId)), ids = rows.map(x => x.id);
-      delete_('Свитеры фото', rows_('Свитеры фото').filter(x => ids.indexOf(x.id) >= 0).map(x => x._row));
+      delete_('Свитеры фото', rows_('Свитеры фото').filter(x => ids.indexOf(String(x.id).replace(/_n$/, '')) >= 0).map(x => x._row));
       delete_('Звёзды', rows_('Звёзды').filter(x => x.eventId === e.id && (swTest_(x.teenId) || ids.indexOf(x.swId) >= 0)).map(x => x._row));
       delete_('Свитеры', rows.map(x => x._row)); p.deleteProperty('SW_CLOSED_' + e.id);
     } else { const k = (kind === 'live' ? 'SW_LIVE_' : 'SW_CLOSED_') + e.id; if (on) p.setProperty(k, '1'); else p.deleteProperty(k); }
