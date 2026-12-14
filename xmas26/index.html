@@ -266,7 +266,7 @@ h1 .outline{color:var(--bg);-webkit-text-stroke:2px var(--fg)}
 .stat.hot{background:#EF4444;border-color:#EF4444}
 .stat .k{min-height:0;color:var(--muted)}.stat.hot .k{color:var(--ink)}
 .stat .v{font-weight:700;font-size:40px}
-.seats{grid-template-columns:repeat(25,minmax(0,1fr));gap:6px}
+.seats{grid-template-columns:repeat(var(--sc,25),minmax(0,1fr));gap:6px}
 .seat{border:1px solid #245B3D;border-radius:5px}
 .seat.on{background:#EF4444;border-color:#EF4444}
 .legend{display:flex;gap:18px;margin-top:-14px}
@@ -298,7 +298,7 @@ h1 .outline{color:var(--bg);-webkit-text-stroke:2px var(--fg)}
   .stat.hot .v{font-size:96px;line-height:.85}
   .hside{font-size:16px}.hside em{font-size:34px}
   .hbar{height:14px}
-  .seats{grid-template-columns:repeat(25,minmax(0,1fr));gap:7px}
+  .seats{grid-template-columns:repeat(var(--sc,25),minmax(0,1fr));gap:7px}
   .tgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
   .tgrid div{flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px 10px 14px;border-radius:18px;text-align:center}
   .tgrid b{font-size:52px}
@@ -617,10 +617,10 @@ html:has(dialog[open]){overflow:hidden}
 
       <div class="board">
         <div class="stats">
-          <div class="stat"><span class="k" data-i="taken">TAKEN</span><span class="v"><span id="taken">0</span> <small>/ <span class="capn">50</span></small></span></div>
-          <div class="stat hot"><span class="k" data-i="left">SPOTS LEFT</span><span class="hrow"><span class="v" id="left">50</span><span class="hside"><span data-i="taken">TAKEN</span><em><span id="takenM">0</span> / <span class="capn">50</span></em></span></span><span class="hbar" aria-hidden="true"><i id="takenBar"></i></span></div>
+          <div class="stat"><span class="k" data-i="taken">TAKEN</span><span class="v"><span id="taken">0</span> <small>/ <span class="capn">60</span></small></span></div>
+          <div class="stat hot"><span class="k" data-i="left">SPOTS LEFT</span><span class="hrow"><span class="v" id="left">60</span><span class="hside"><span data-i="taken">TAKEN</span><em><span id="takenM">0</span> / <span class="capn">60</span></em></span></span><span class="hbar" aria-hidden="true"><i id="takenBar"></i></span></div>
         </div>
-        <div class="seats" id="seats" role="img" aria-label="50 spots"></div>
+        <div class="seats" id="seats" role="img" aria-label="60 spots"></div>
         <div class="legend">
           <span><i style="background:var(--orange)"></i><span data-i="lgTaken">Taken</span></span>
           <span><i style="background:var(--seat-empty);border:2px solid #4a4640"></i><span data-i="lgFree">Free</span></span>
@@ -640,7 +640,7 @@ html:has(dialog[open]){overflow:hidden}
     <div class="ticket">
       <div class="tback" id="tBack" hidden></div>
       <div class="part">
-        <div class="head"><span class="hl"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"></path></svg><span data-i="admit">ADMIT ONE</span></span><span class="no"><span class="capn">50</span> <span data-i="spots">SPOTS</span></span></div>
+        <div class="head"><span class="hl"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"></path></svg><span data-i="admit">ADMIT ONE</span></span><span class="no"><span class="capn">60</span> <span data-i="spots">SPOTS</span></span></div>
         <div class="bigdate">
           <span class="dm"><span data-i="monthV">DECEMBER</span><span data-i="dayV">SATURDAY</span></span>
           <span class="dd">19</span>
@@ -809,7 +809,7 @@ ONLY</span></div>
 
 <script>
 (function(){
-  var CAPACITY = 50, STEPS = 5;
+  var CAPACITY = 60, STEPS = 5;
   /* Регистрация идёт через Check-in: событие «TEENS PARTY Christmas» в приложении 3:16 Check-in */
   var BY = (function(){ try{ var v = new URLSearchParams(location.search).get('by') || sessionStorage.getItem('tp_by') || ''; v = /^[A-Za-z0-9_-]{1,40}$/.test(v) ? v : ''; if(v) sessionStorage.setItem('tp_by', v); return v; }catch(e){ return ''; } })(), INV = '';
   var EVENT_ID = 'EMWJ5HI0V1X', JOIN = '/app/join/?e=' + EVENT_ID, regOpen = true;
@@ -953,6 +953,9 @@ ONLY</span></div>
     if($('takenM')){ $('takenM').textContent = taken; $('takenBar').style.width = Math.min(100, Math.round(taken / Math.max(1, taken + left) * 100)) + '%'; }
     document.querySelectorAll('.capn').forEach(function(el){ el.textContent = cap; });
     $('seats').setAttribute('aria-label', taken + ' / ' + cap);
+    while(seatEls.length < cap){ var ns = document.createElement('span'); ns.className = 'seat'; $('seats').appendChild(ns); seatEls.push(ns); }
+    while(seatEls.length > cap){ seatEls.pop().remove(); }
+    $('seats').style.setProperty('--sc', cap % 25 === 0 ? 25 : cap % 20 === 0 ? 20 : cap % 30 === 0 ? 30 : 25);
     var mySeat = mine ? Math.min(cap, mine.seat || 0) : 0;
     seatEls.forEach(function(el, idx){
       el.classList.toggle('on', idx < taken && idx + 1 !== mySeat);
