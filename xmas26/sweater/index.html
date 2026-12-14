@@ -212,7 +212,7 @@ function teenView(){
     return h + '<p class="sub">' + t('noTk') + '</p><form id="ff" autocomplete="on"><label class="field"><span>' + t('phone') + '</span><input id="fp" type="tel" inputmode="tel" autocomplete="tel" required></label><label class="field"><span>' + t('name') + '</span><input id="fn" autocomplete="given-name" required></label>' +
       (findErr ? '<p class="err">' + esc(findErr) + '</p>' : '') + '<button class="btn" ' + (finding ? 'disabled' : '') + '>' + (finding ? '…' : t('findBtn')) + '</button></form><a class="btn btn2" href="/xmas26/#reg">' + t('reg') + '</a>';
   }
-  if(TK.lead) h += '<div class="ticket"><div class="tx"><div class="tk">ЛИДЕР · ТЕСТОВЫЙ РЕЖИМ</div><b>' + esc(TK.n || '…') + '</b><span>до 19 декабря это видят только лидеры</span></div><div class="no">TEST</div></div>';
+  if(TK.lead || (S && S.lead)) h += '<div class="ticket"><div class="tx"><div class="tk">ЛИДЕР · ТЕСТОВЫЙ РЕЖИМ</div><b>' + esc(TK.n || (S && S.name) || '…') + '</b><span>до 19 декабря это видят только лидеры</span></div><div class="no">TEST</div></div>';
   else h += '<div class="ticket"><div class="tx"><div class="tk">CHRISTMAS PASS</div><b>' + esc(TK.n) + '</b><span>' + t('found') + (tickets().length > 1 ? ' · <u data-a="tkx" style="cursor:pointer">' + t('change') + '</u>' : '') + '</span></div><div class="no">' + (TK.no ? '№' + TK.no : '') + '</div></div>';
   if(!S) return h + '<div class="empty">…</div>';
   if(S.phase === 'soon') return h + '<div class="sec"><h2>' + t('soonH') + '</h2><p class="sub">' + t('soonP') + '</p></div>';

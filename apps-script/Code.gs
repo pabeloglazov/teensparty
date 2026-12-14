@@ -1172,7 +1172,10 @@ function swSnap_(e) {
 // Лидер, вошедший в Check-in, до дня события может проверить конкурс сам: его свитер и звезда помечены 'L:<id лидера>'.
 // Эти записи видят только лидеры; кнопка «Удалить тестовые данные» стирает их. В день события лидер без билета не участвует.
 function swWho_(e, bk, token) {
-  try { if (bk) return { id: ballWho_(e.id, bk), lead: false }; } catch (x) {}
+  try { if (bk) { const id = ballWho_(e.id, bk);
+    // лидер с билетом до дня события — тот же тестовый режим, что и вход через Check-in
+    if (swPhase_(e) === 'soon') { const t = rows_('Подростки').find(x => x.id === id); if (t && t.isLeader === '1') return { id: 'L:' + id, lead: true, name: String(t.first || 'Лидер').trim() }; }
+    return { id: id, lead: false }; } } catch (x) {}
   if (token) { try { const me = auth_(token); return { id: 'L:' + me.id, lead: true, name: String(me.name || 'Лидер').trim() }; } catch (x) {} }
   return null;
 }
@@ -1195,7 +1198,7 @@ function sweaterPhotos(eid, bk, ids, token) {
   return out_(() => {
     READS_ONCE_ = true; const e = evGet_(eid), snap = swSnap_(e); let lead = false, me = '';
     if (token) { try { auth_(token); lead = true; } catch (x) {} }
-    try { if (bk) me = ballWho_(e.id, bk); } catch (x) {}
+    try { if (bk) { const w = swWho_(e, bk, ''); if (w) { me = w.id; if (w.lead) lead = true; } } } catch (x) {}
     if (!lead && swPhase_(e) !== 'live') return [];
     const want = (ids || []).slice(0, 12).map(String).filter(id => { const r = snap.rows.find(x => x.id === id); return r && (lead || ((r.st === 'ok' || r.t === me) && !swTest_(r.t))); });
     const c = CacheService.getScriptCache(), got = c.getAll(want.map(id => 'swp:' + id)), out = [], miss = [];
