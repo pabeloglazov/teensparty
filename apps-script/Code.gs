@@ -30,6 +30,9 @@ const COLS = {
   'Заявки': [['id','ID'],['teenId','Подросток (ID)'],['groupId','Группа (ID)'],['date','Дата'],['status','Статус'],['by','Решил']],
   'Стих дня': [['id','ID'],['date','Дата'],['teenId','Подросток (ID)'],['kind','Тип'],['text','Текст'],['ts','Когда']],
   'Приглашения': [['id','ID'],['by','Пригласил (ID)'],['first','Имя'],['last','Фамилия'],['phone','Телефон'],['date','Дата'],['status','Статус'],['teenId','Подросток (ID)']],
+  'Свитеры': [['id','ID'],['eventId','Событие (ID)'],['teenId','Подросток (ID)'],['name','Имя'],['status','Статус'],['v','Версия фото'],['ts','Когда'],['by','Кто проверил']],
+  'Свитеры фото': [['id','ID свитера'],['photo','Фото']],
+  'Звёзды': [['eventId','Событие (ID)'],['teenId','Кто голосует (ID)'],['swId','За свитер (ID)'],['ts','Когда']],
   'Шары': [['id','ID'],['eventId','Событие (ID)'],['teenId','Подросток (ID)'],['name','Имя на шаре'],['wish','Пожелание'],['color','Цвет'],['photo','Фото'],['status','Статус'],['ts','Когда'],['by','Кто проверил']],
   '_Сессии': [['token','Токен'],['email','Email'],['expires','Истекает']],
   '_ТГ': [['nonce','Код входа'],['chatId','Telegram чат'],['teenId','Подросток (ID)'],['status','Статус'],['created','Создан']],
@@ -210,7 +213,7 @@ function doGet(e) {
 // JSON-API для приложения на GitHub Pages: POST {fn, args} -> {ok, data|error}
 function doPost(e) {
   if (e && e.parameter && e.parameter.tg) { try { tgWebhook_(e); } catch (err) { Logger.log(err); } return HtmlService.createHtmlOutput('ok'); }
-  const FNS = { requestCode, verifyCode, joinByCode, logout, api, joinInfo, joinKnown, joinPick, joinNew, joinFriends, evInfo, evLookup, evJoinKnown, evJoinNew, evJoinSite, evTicket, balls, ballPut, ballsAdmin, ballMod, inviteInfo, inviteJoin, tgStart, tgPoll, teenApi, teenByCode };
+  const FNS = { requestCode, verifyCode, joinByCode, logout, api, joinInfo, joinKnown, joinPick, joinNew, joinFriends, evInfo, evLookup, evJoinKnown, evJoinNew, evJoinSite, evTicket, balls, ballPut, ballsAdmin, ballMod, sweaters, sweaterPut, sweaterVote, sweaterPhotos, sweatersAdmin, sweaterMod, sweaterClose, inviteInfo, inviteJoin, tgStart, tgPoll, teenApi, teenByCode };
   let r;
   try {
     const b = JSON.parse(e.postData.contents);
@@ -1148,6 +1151,98 @@ function ballMod(token, id, status) {
     const b = balls_().find(x => x.id === id); if (!b) throw new Error('not_found');
     update_('Шары', b, { status: status, by: me.email }); return true;
   }));
+}
+// ---------------- конкурс свитеров (Ugly Sweater) ----------------
+// Участвует и голосует только тот, у кого есть билет (ключ bk — тот же, что у шаров). Фото видно всем только после одобрения лидером.
+// У каждого одна звезда, за себя нельзя. Фото лежат в отдельном листе, чтобы опрос раз в несколько секунд читал только маленькие строки.
+// Состояние события кешируется на 5 секунд и сбрасывается при каждой записи. В день события конкурс открыт, после — фото скрыты.
+function swSheets_() { ['Свитеры', 'Свитеры фото', 'Звёзды'].forEach(n => { if (!ss_().getSheetByName(n)) ensure_(n); }); }
+function swClosed_(eid) { return PropertiesService.getScriptProperties().getProperty('SW_CLOSED_' + eid) === '1'; }
+function swPhase_(e) { const t = today_(); if (t > e.date) return 'past'; if (t === e.date || PropertiesService.getScriptProperties().getProperty('SW_LIVE_' + e.id) === '1') return 'live'; return 'soon'; }
+function swDrop_(eid) { CacheService.getScriptCache().remove('sw:' + eid); }
+function swSnap_(e) {
+  const c = CacheService.getScriptCache(), k = 'sw:' + e.id, hit = c.get(k); if (hit) return JSON.parse(hit);
+  const has = n => ss_().getSheetByName(n);
+  const rows = has('Свитеры') ? rows_('Свитеры').filter(x => x.eventId === e.id) : [];
+  const votes = {}; (has('Звёзды') ? rows_('Звёзды') : []).forEach(v => { if (v.eventId === e.id) votes[v.teenId] = v.swId; });
+  const snap = { closed: swClosed_(e.id), rows: rows.map((x, i) => ({ id: x.id, no: i + 1, t: x.teenId, n: x.name, st: x.status, v: x.v })), votes: votes };
+  try { c.put(k, JSON.stringify(snap), 5); } catch (err) {}
+  return snap;
+}
+function swCount_(snap) { const n = {}; Object.keys(snap.votes).forEach(t => { const id = snap.votes[t], r = snap.rows.find(x => x.id === id); if (r && r.st === 'ok') n[id] = (n[id] || 0) + 1; }); return n; }
+function sweaters(eid, bk) {
+  return out_(() => {
+    READS_ONCE_ = true; const e = evGet_(eid), ph = swPhase_(e), snap = swSnap_(e), n = swCount_(snap); let me = '';
+    try { if (bk) me = ballWho_(e.id, bk); } catch (x) {}
+    const ok = snap.rows.filter(x => x.st === 'ok').map(x => ({ id: x.id, no: x.no, n: x.n, s: n[x.id] || 0, v: x.v }));
+    const mine = me ? snap.rows.find(x => x.t === me) : null;
+    const top = ok.slice().sort((a, b) => b.s - a.s || a.no - b.no).slice(0, 3).map(x => ({ no: x.no, n: x.n, s: x.s }));
+    return { phase: ph, closed: snap.closed, list: ph === 'live' ? ok : [], top: snap.closed || ph === 'past' ? top : [], mine: mine && ph === 'live' ? { id: mine.id, no: mine.no, st: mine.st, v: mine.v, s: n[mine.id] || 0 } : null, my: me && ok.some(x => x.id === snap.votes[me]) ? snap.votes[me] : '', stars: Object.keys(n).reduce((a, k) => a + n[k], 0), me: !!me };
+  });
+}
+function sweaterPhotos(eid, bk, ids, token) {
+  return out_(() => {
+    READS_ONCE_ = true; const e = evGet_(eid), snap = swSnap_(e); let lead = false, me = '';
+    if (token) { try { auth_(token); lead = true; } catch (x) {} }
+    try { if (bk) me = ballWho_(e.id, bk); } catch (x) {}
+    if (!lead && swPhase_(e) !== 'live') return [];
+    const want = (ids || []).slice(0, 12).map(String).filter(id => { const r = snap.rows.find(x => x.id === id); return r && (lead || r.st === 'ok' || r.t === me); });
+    const c = CacheService.getScriptCache(), got = c.getAll(want.map(id => 'swp:' + id)), out = [], miss = [];
+    want.forEach(id => { const p = got['swp:' + id]; if (p) out.push({ id: id, p: p }); else miss.push(id); });
+    if (miss.length && ss_().getSheetByName('Свитеры фото')) { const all = rows_('Свитеры фото'), put = {};
+      miss.forEach(id => { const r = all.find(x => x.id === id); if (r) { out.push({ id: id, p: r.photo }); put['swp:' + id] = r.photo; } });
+      try { c.putAll(put, 21600); } catch (x) {} }
+    return out;
+  });
+}
+function sweaterPut(eid, bk, photo) {
+  return out_(() => lock_(() => {
+    const e = evGet_(eid), id = ballWho_(e.id, bk);
+    if (swPhase_(e) !== 'live') throw new Error('not_today');
+    if (swClosed_(e.id)) throw new Error('closed');
+    if (!regs_().some(r => r.eventId === e.id && r.teenId === id)) throw new Error('no_ticket');
+    photo = String(photo || ''); if (photo.indexOf('data:image/jpeg;base64,') !== 0 || photo.length > 48000) throw new Error('bad_photo');
+    const t = rows_('Подростки').find(x => x.id === id) || {}, name = (String(t.first || '').trim() + ' ' + String(t.last || '').trim().charAt(0) + (t.last ? '.' : '')).trim() || 'Гость';
+    swSheets_(); const cur = rows_('Свитеры').find(x => x.eventId === e.id && x.teenId === id), v = String(Date.now());
+    let sid;
+    if (cur) { sid = cur.id; update_('Свитеры', cur, { name: name, status: 'wait', v: v, ts: v, by: '' }); }
+    else { sid = uid_('SW'); append_('Свитеры', { id: sid, eventId: e.id, teenId: id, name: name, status: 'wait', v: v, ts: v, by: '' }); }
+    const ph = rows_('Свитеры фото').find(x => x.id === sid);
+    if (ph) update_('Свитеры фото', ph, { photo: photo }); else append_('Свитеры фото', { id: sid, photo: photo });
+    try { CacheService.getScriptCache().put('swp:' + sid, photo, 21600); } catch (x) {}
+    swDrop_(e.id); return { id: sid };
+  }));
+}
+function sweaterVote(eid, bk, swId) {
+  return out_(() => lock_(() => {
+    const e = evGet_(eid), id = ballWho_(e.id, bk);
+    if (swPhase_(e) !== 'live') throw new Error('not_today');
+    if (swClosed_(e.id)) throw new Error('closed');
+    if (!regs_().some(r => r.eventId === e.id && r.teenId === id)) throw new Error('no_ticket');
+    swSheets_(); swId = String(swId || '');
+    if (swId) { const r = rows_('Свитеры').find(x => x.id === swId && x.eventId === e.id); if (!r || r.status !== 'ok') throw new Error('not_found'); if (r.teenId === id) throw new Error('self'); }
+    const cur = rows_('Звёзды').find(x => x.eventId === e.id && x.teenId === id);
+    if (cur && !swId) delete_('Звёзды', [cur._row]);
+    else if (cur) update_('Звёзды', cur, { swId: swId, ts: String(Date.now()) });
+    else if (swId) append_('Звёзды', { eventId: e.id, teenId: id, swId: swId, ts: String(Date.now()) });
+    swDrop_(e.id); return { my: swId };
+  }));
+}
+function sweatersAdmin(token, eid) {
+  return out_(() => { READS_ONCE_ = true; auth_(token); const e = evGet_(eid), snap = swSnap_(e), n = swCount_(snap);
+    return { phase: swPhase_(e), closed: snap.closed, list: snap.rows.map(x => ({ id: x.id, no: x.no, n: x.n, st: x.st, v: x.v, s: n[x.id] || 0 })) }; });
+}
+function sweaterMod(token, id, status) {
+  return out_(() => lock_(() => {
+    const me = auth_(token); if (['ok', 'no', 'wait'].indexOf(status) < 0) throw new Error('bad_status');
+    swSheets_(); const r = rows_('Свитеры').find(x => x.id === id); if (!r) throw new Error('not_found');
+    update_('Свитеры', r, { status: status, by: me.email }); swDrop_(r.eventId); return true;
+  }));
+}
+// kind: 'closed' — закрыть/открыть голосование; 'live' — открыть конкурс раньше дня события (для проверки лидерами)
+function sweaterClose(token, eid, on, kind) {
+  return out_(() => { auth_(token); const e = evGet_(eid), p = PropertiesService.getScriptProperties(), k = (kind === 'live' ? 'SW_LIVE_' : 'SW_CLOSED_') + e.id;
+    if (on) p.setProperty(k, '1'); else p.deleteProperty(k); swDrop_(e.id); return { phase: swPhase_(e), closed: swClosed_(e.id) }; });
 }
 // Найти свой билет на сайте: телефон (свой или родителя) + имя. Отдаём только имя, номер записи и число друзей.
 function evTicket(eid, phone, name) {
