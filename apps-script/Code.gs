@@ -1169,15 +1169,26 @@ function swSnap_(e) {
   try { c.put(k, JSON.stringify(snap), 5); } catch (err) {}
   return snap;
 }
+// Лидер, вошедший в Check-in, до дня события может проверить конкурс сам: его свитер и звезда помечены 'L:<id лидера>'.
+// Эти записи видят только лидеры; кнопка «Удалить тестовые данные» стирает их. В день события лидер без билета не участвует.
+function swWho_(e, bk, token) {
+  try { if (bk) return { id: ballWho_(e.id, bk), lead: false }; } catch (x) {}
+  if (token) { try { const me = auth_(token); return { id: 'L:' + me.id, lead: true, name: String(me.name || 'Лидер').trim() }; } catch (x) {} }
+  return null;
+}
+function swTest_(id) { return String(id || '').indexOf('L:') === 0; }
+function swView_(snap, lead) { if (lead) return snap; const rows = snap.rows.filter(x => !swTest_(x.t)), votes = {}; Object.keys(snap.votes).forEach(t => { if (!swTest_(t)) votes[t] = snap.votes[t]; }); return { closed: snap.closed, rows: rows, votes: votes }; }
 function swCount_(snap) { const n = {}; Object.keys(snap.votes).forEach(t => { const id = snap.votes[t], r = snap.rows.find(x => x.id === id); if (r && r.st === 'ok') n[id] = (n[id] || 0) + 1; }); return n; }
-function sweaters(eid, bk) {
+function sweaters(eid, bk, token) {
   return out_(() => {
-    READS_ONCE_ = true; const e = evGet_(eid), ph = swPhase_(e), snap = swSnap_(e), n = swCount_(snap); let me = '';
-    try { if (bk) me = ballWho_(e.id, bk); } catch (x) {}
+    READS_ONCE_ = true; const e = evGet_(eid), w = swWho_(e, bk, token); let lead = !!(w && w.lead);
+    if (!lead && token) { try { auth_(token); lead = true; } catch (x) {} }
+    let ph = swPhase_(e); const test = lead && ph === 'soon'; if (test) ph = 'live';
+    const snap = swView_(swSnap_(e), test), n = swCount_(snap), me = w ? w.id : '';
     const ok = snap.rows.filter(x => x.st === 'ok').map(x => ({ id: x.id, no: x.no, n: x.n, s: n[x.id] || 0, v: x.v }));
     const mine = me ? snap.rows.find(x => x.t === me) : null;
     const top = ok.slice().sort((a, b) => b.s - a.s || a.no - b.no).slice(0, 3).map(x => ({ no: x.no, n: x.n, s: x.s }));
-    return { phase: ph, closed: snap.closed, list: ph === 'live' ? ok : [], top: snap.closed || ph === 'past' ? top : [], mine: mine && ph === 'live' ? { id: mine.id, no: mine.no, st: mine.st, v: mine.v, s: n[mine.id] || 0 } : null, my: me && ok.some(x => x.id === snap.votes[me]) ? snap.votes[me] : '', stars: Object.keys(n).reduce((a, k) => a + n[k], 0), me: !!me };
+    return { phase: ph, test: test, closed: snap.closed, list: ph === 'live' ? ok : [], top: snap.closed || ph === 'past' ? top : [], mine: mine && ph === 'live' ? { id: mine.id, no: mine.no, st: mine.st, v: mine.v, s: n[mine.id] || 0 } : null, my: me && ok.some(x => x.id === snap.votes[me]) ? snap.votes[me] : '', stars: Object.keys(n).reduce((a, k) => a + n[k], 0), me: !!me, lead: !!(w && w.lead), name: w && w.lead ? w.name : '' };
   });
 }
 function sweaterPhotos(eid, bk, ids, token) {
@@ -1186,7 +1197,7 @@ function sweaterPhotos(eid, bk, ids, token) {
     if (token) { try { auth_(token); lead = true; } catch (x) {} }
     try { if (bk) me = ballWho_(e.id, bk); } catch (x) {}
     if (!lead && swPhase_(e) !== 'live') return [];
-    const want = (ids || []).slice(0, 12).map(String).filter(id => { const r = snap.rows.find(x => x.id === id); return r && (lead || r.st === 'ok' || r.t === me); });
+    const want = (ids || []).slice(0, 12).map(String).filter(id => { const r = snap.rows.find(x => x.id === id); return r && (lead || ((r.st === 'ok' || r.t === me) && !swTest_(r.t))); });
     const c = CacheService.getScriptCache(), got = c.getAll(want.map(id => 'swp:' + id)), out = [], miss = [];
     want.forEach(id => { const p = got['swp:' + id]; if (p) out.push({ id: id, p: p }); else miss.push(id); });
     if (miss.length && ss_().getSheetByName('Свитеры фото')) { const all = rows_('Свитеры фото'), put = {};
@@ -1195,14 +1206,21 @@ function sweaterPhotos(eid, bk, ids, token) {
     return out;
   });
 }
-function sweaterPut(eid, bk, photo) {
+// проверка права писать: подросток с билетом в день конкурса или лидер в тестовом режиме (до дня события)
+function swCan_(e, w) {
+  if (!w) throw new Error('bad_key');
+  const ph = swPhase_(e);
+  if (w.lead) { if (ph !== 'soon') throw new Error('no_ticket'); }
+  else { if (ph !== 'live') throw new Error('not_today'); if (!regs_().some(r => r.eventId === e.id && r.teenId === w.id)) throw new Error('no_ticket'); }
+  if (swClosed_(e.id)) throw new Error('closed');
+}
+function sweaterPut(eid, bk, photo, token) {
   return out_(() => lock_(() => {
-    const e = evGet_(eid), id = ballWho_(e.id, bk);
-    if (swPhase_(e) !== 'live') throw new Error('not_today');
-    if (swClosed_(e.id)) throw new Error('closed');
-    if (!regs_().some(r => r.eventId === e.id && r.teenId === id)) throw new Error('no_ticket');
+    const e = evGet_(eid), w = swWho_(e, bk, token); swCan_(e, w); const id = w.id;
     photo = String(photo || ''); if (photo.indexOf('data:image/jpeg;base64,') !== 0 || photo.length > 48000) throw new Error('bad_photo');
-    const t = rows_('Подростки').find(x => x.id === id) || {}, name = (String(t.first || '').trim() + ' ' + String(t.last || '').trim().charAt(0) + (t.last ? '.' : '')).trim() || 'Гость';
+    let name;
+    if (w.lead) name = (w.name.split(' ')[0] + ' (тест)').trim();
+    else { const t = rows_('Подростки').find(x => x.id === id) || {}; name = (String(t.first || '').trim() + ' ' + String(t.last || '').trim().charAt(0) + (t.last ? '.' : '')).trim() || 'Гость'; }
     swSheets_(); const cur = rows_('Свитеры').find(x => x.eventId === e.id && x.teenId === id), v = String(Date.now());
     let sid;
     if (cur) { sid = cur.id; update_('Свитеры', cur, { name: name, status: 'wait', v: v, ts: v, by: '' }); }
@@ -1213,14 +1231,11 @@ function sweaterPut(eid, bk, photo) {
     swDrop_(e.id); return { id: sid };
   }));
 }
-function sweaterVote(eid, bk, swId) {
+function sweaterVote(eid, bk, swId, token) {
   return out_(() => lock_(() => {
-    const e = evGet_(eid), id = ballWho_(e.id, bk);
-    if (swPhase_(e) !== 'live') throw new Error('not_today');
-    if (swClosed_(e.id)) throw new Error('closed');
-    if (!regs_().some(r => r.eventId === e.id && r.teenId === id)) throw new Error('no_ticket');
+    const e = evGet_(eid), w = swWho_(e, bk, token); swCan_(e, w); const id = w.id;
     swSheets_(); swId = String(swId || '');
-    if (swId) { const r = rows_('Свитеры').find(x => x.id === swId && x.eventId === e.id); if (!r || r.status !== 'ok') throw new Error('not_found'); if (r.teenId === id) throw new Error('self'); }
+    if (swId) { const r = rows_('Свитеры').find(x => x.id === swId && x.eventId === e.id); if (!r || r.status !== 'ok' || (!w.lead && swTest_(r.teenId))) throw new Error('not_found'); if (r.teenId === id) throw new Error('self'); }
     const cur = rows_('Звёзды').find(x => x.eventId === e.id && x.teenId === id);
     if (cur && !swId) delete_('Звёзды', [cur._row]);
     else if (cur) update_('Звёзды', cur, { swId: swId, ts: String(Date.now()) });
@@ -1230,7 +1245,7 @@ function sweaterVote(eid, bk, swId) {
 }
 function sweatersAdmin(token, eid) {
   return out_(() => { READS_ONCE_ = true; auth_(token); const e = evGet_(eid), snap = swSnap_(e), n = swCount_(snap);
-    return { phase: swPhase_(e), closed: snap.closed, list: snap.rows.map(x => ({ id: x.id, no: x.no, n: x.n, st: x.st, v: x.v, s: n[x.id] || 0 })) }; });
+    return { phase: swPhase_(e), closed: snap.closed, tests: snap.rows.filter(x => swTest_(x.t)).length + Object.keys(snap.votes).filter(swTest_).length, list: snap.rows.map(x => ({ id: x.id, no: x.no, n: x.n, st: x.st, v: x.v, s: n[x.id] || 0, test: swTest_(x.t) })) }; });
 }
 function sweaterMod(token, id, status) {
   return out_(() => lock_(() => {
@@ -1239,11 +1254,18 @@ function sweaterMod(token, id, status) {
     update_('Свитеры', r, { status: status, by: me.email }); swDrop_(r.eventId); return true;
   }));
 }
-// kind: 'closed' — закрыть/открыть голосование; 'live' — открыть конкурс раньше дня события (для проверки лидерами)
+// kind: 'closed' — закрыть/открыть голосование; 'live' — открыть конкурс раньше дня события для всех; 'clear' — удалить тестовые данные лидеров
 function sweaterClose(token, eid, on, kind) {
-  return out_(() => { auth_(token); const e = evGet_(eid), p = PropertiesService.getScriptProperties(), k = (kind === 'live' ? 'SW_LIVE_' : 'SW_CLOSED_') + e.id;
-    if (on) p.setProperty(k, '1'); else p.deleteProperty(k); swDrop_(e.id); return { phase: swPhase_(e), closed: swClosed_(e.id) }; });
+  return out_(() => lock_(() => { auth_(token); const e = evGet_(eid), p = PropertiesService.getScriptProperties();
+    if (kind === 'clear') {
+      swSheets_(); const rows = rows_('Свитеры').filter(x => x.eventId === e.id && swTest_(x.teenId)), ids = rows.map(x => x.id);
+      delete_('Свитеры фото', rows_('Свитеры фото').filter(x => ids.indexOf(x.id) >= 0).map(x => x._row));
+      delete_('Звёзды', rows_('Звёзды').filter(x => x.eventId === e.id && (swTest_(x.teenId) || ids.indexOf(x.swId) >= 0)).map(x => x._row));
+      delete_('Свитеры', rows.map(x => x._row)); p.deleteProperty('SW_CLOSED_' + e.id);
+    } else { const k = (kind === 'live' ? 'SW_LIVE_' : 'SW_CLOSED_') + e.id; if (on) p.setProperty(k, '1'); else p.deleteProperty(k); }
+    swDrop_(e.id); return { phase: swPhase_(e), closed: swClosed_(e.id) }; }));
 }
+
 // Найти свой билет на сайте: телефон (свой или родителя) + имя. Отдаём только имя, номер записи и число друзей.
 function evTicket(eid, phone, name) {
   return out_(() => {
