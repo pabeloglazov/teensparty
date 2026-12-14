@@ -47,7 +47,9 @@ h2{margin:0;font-weight:900;font-size:26px;letter-spacing:-.02em;text-transform:
 .mine b{font-weight:900;font-size:18px;display:block;margin-top:2px}
 .status{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:7px 11px;border-radius:999px;font-weight:800;font-size:12.5px;line-height:1.2}
 .status.wait{background:var(--gold);color:var(--bg2)}.status.ok{background:var(--green)}.status.no{background:var(--red)}
-.mine .acts{margin-top:10px}.mine .acts button{border:1px solid var(--line);background:transparent;border-radius:10px;padding:8px 12px;font-weight:700;font-size:13px}
+.mine .status,.mine .acts button{box-sizing:border-box;width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:14px;padding:8px 12px;font-weight:800;font-size:14px;line-height:1.2}.mine .status{border:2px solid transparent;margin-top:10px}
+.mine .acts{margin-top:8px}.mine .acts button{width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px;border:2px solid var(--fg);background:transparent;color:var(--fg);border-radius:14px;padding:10px 14px;font-weight:800;font-size:15px;cursor:pointer;transition:background .2s,color .2s}.mine .acts button:active{background:var(--fg);color:var(--bg)}
+@media (hover:hover){.mine .acts button:hover{background:var(--fg);color:var(--bg)}}
 .preview{margin-top:18px;border-radius:22px;aspect-ratio:3/4;width:100%;background:var(--card) center/cover;border:0;display:block}
 .sec{margin-top:34px}
 .pill{display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:var(--bg2);font-weight:800;font-size:12.5px;padding:8px 12px;border-radius:999px;margin-top:12px;line-height:1.3}
@@ -231,7 +233,7 @@ function teenView(){
   if(S.phase === 'past') return h + '<div class="sec"><h2>' + t('pastH') + '</h2><p class="sub">' + t('pastP') + '</p>' + podList(S.top) + '</div>';
   if(draft) h += '<div class="preview" style="background-image:url(\'' + draft + '\')"></div><div class="row"><button class="btn btn2" data-a="pick" type="button">' + t('retake') + '</button><button class="btn" data-a="send" type="button" ' + (busy ? 'disabled' : '') + '>' + (busy ? '…' : t('send')) + '</button></div><p class="note">' + t('sendN') + '</p>';
   else if(S.mine){ var m = S.mine, st = m.st === 'ok' ? '<span class="status ok">' + t('okS') + ' · ★ ' + m.s + '</span>' : m.st === 'no' ? '<span class="status no">' + t('noS') + '</span>' : m.rep ? '<span class="status wait">' + t('waitR', { s:m.s }) + '</span>' : '<span class="status wait">' + t('wait') + '</span>';
-    h += '<div class="mine">' + phBtn(Object.assign({ n:TK.n }, m)) + '<div><div class="k" style="font-size:10.5px">' + t('yours') + '</div><b>№' + m.no + ' · ' + esc(TK.n) + '</b>' + st + (S.closed ? '' : '<div class="acts"><button type="button" data-a="pick">' + t('retake') + '</button></div>') + '</div></div>'; }
+    h += '<div class="mine">' + phBtn(Object.assign({ n:TK.n }, m)) + '<div><div class="k" style="font-size:10.5px">' + t('yours') + '</div><b>№' + m.no + ' · ' + esc(TK.n) + '</b>' + st + (S.closed ? '' : '<div class="acts"><button type="button" data-a="pick">📷 ' + t('retake') + '</button></div>') + '</div></div>'; }
   else if(!S.closed) h += '<button class="btn" type="button" data-a="pick" style="margin-top:20px">' + t('join') + '</button><p class="note">' + t('joinN') + '</p>';
   var ok = S.list || [];
   h += '<div class="sec"><h2>' + t('who') + '</h2>' + (S.closed ? '<div class="pill off">' + t('closed') + '</div>' : S.my ? '<div class="pill">' + t('my', { n:(ok.find(function(x){ return x.id === S.my; }) || {}).no || '?' }) + '</div>' : '<div class="pill off">' + t('none') + '</div>') + '</div>';
