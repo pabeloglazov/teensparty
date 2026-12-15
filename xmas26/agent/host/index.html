@@ -108,12 +108,39 @@ p.l{font-size:15px;line-height:1.45;color:var(--mu);margin-top:10px}
 .hint2{text-align:center;font-size:12px;font-weight:600;color:rgba(251,247,238,.42);margin-top:12px}
 #file{position:fixed;left:-999px;opacity:0}
 /* ---- лидер ---- */
-.hb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.hb button{border:2px solid var(--fg);background:transparent;border-radius:14px;padding:14px 8px;font-weight:900;font-size:14px}
-.hb button.r{background:var(--red);border-color:var(--red);color:#fff}.hb button.g{background:var(--green);border-color:var(--green);color:#fff}
-.stat{display:flex;gap:10px;margin-top:12px}.stat div{flex:1;background:var(--card);border-radius:14px;padding:12px;text-align:center}.stat b{display:block;font-size:26px;font-weight:900;color:var(--gold)}.stat small{font-size:11px;font-weight:700;color:var(--mu)}
-.hp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.hp div{position:relative}.hp img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;background:var(--card)}.hp div.no img{opacity:.25}
-.hp button{position:absolute;left:6px;right:6px;bottom:6px;border:0;border-radius:9px;padding:6px;font-weight:900;font-size:11px;background:rgba(0,0,0,.65);color:#fff}
-.sel{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.sel button{border:2px solid var(--line);background:transparent;border-radius:999px;padding:8px 12px;font-weight:800;font-size:13px}.sel button.on{background:var(--fg);color:var(--bg2);border-color:var(--fg)}
+.hh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px}
+.ht{font-weight:900;font-size:30px;line-height:1;letter-spacing:-.02em;margin-top:6px}.ht em{font-style:normal;color:var(--red)}
+.pill{flex:0 0 auto;border-radius:99px;padding:7px 12px;font-weight:900;font-size:11px;letter-spacing:.1em;background:rgba(251,247,238,.1);color:var(--mu)}
+.pill.l{background:var(--green);color:#fff}.pill.o{background:var(--gold);color:var(--bg2)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.tiles div{background:rgba(251,247,238,.07);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.tiles small{display:block;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mu)}
+.tiles b{display:block;font-size:28px;font-weight:900;margin-top:4px;font-variant-numeric:tabular-nums;color:var(--gold)}
+.sec{background:rgba(251,247,238,.05);border:1px solid var(--line);border-radius:22px;padding:16px;margin-top:14px}
+.sec-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.sec-h h3{font-weight:900;font-size:18px}
+.cnt{min-width:30px;text-align:center;border-radius:99px;padding:4px 10px;font-weight:900;font-size:13px;background:rgba(251,247,238,.1)}
+.lbl{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);margin:14px 0 8px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:14px;background:rgba(0,0,0,.25)}
+.seg button{border:0;background:transparent;border-radius:10px;padding:11px 4px;font-weight:800;font-size:13px;color:var(--mu);white-space:nowrap}
+.seg button.on{background:var(--fg);color:var(--bg2)}
+.sec .big{margin-top:16px;font-size:15px;padding:16px 10px;letter-spacing:.01em}.big.g{background:var(--green);box-shadow:0 10px 24px rgba(31,122,70,.3)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.b2{width:100%;display:flex;align-items:center;justify-content:center;text-align:center;border:2px solid var(--line);background:rgba(251,247,238,.05);border-radius:16px;padding:15px 8px;font-weight:900;font-size:14px;color:var(--fg);text-decoration:none;min-height:56px}
+.b2.r{background:var(--red);border-color:var(--red);color:#fff}
+.ulist{display:grid;gap:8px;margin-top:10px}
+.ulist button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid var(--line);background:transparent;border-radius:14px;padding:11px 14px;font-weight:800;font-size:14px}
+.ulist button span{font-size:22px;width:28px;text-align:center}.ulist button i{margin-left:auto;width:20px;height:20px;border-radius:50%;border:2px solid var(--line)}
+.ulist button.on{border-color:var(--gold);background:rgba(245,194,107,.1)}.ulist button.on i{border:6px solid var(--gold)}
+.urun{margin-top:10px}.ut{font-weight:900;font-size:18px}.ubar{height:10px;border-radius:9px;background:rgba(251,247,238,.1);margin-top:12px;overflow:hidden}.ubar i{display:block;height:100%;background:var(--gold)}
+.um{display:flex;justify-content:space-between;font-weight:800;font-size:13px;color:var(--mu);margin:8px 0 14px}
+.sub2{font-size:13px;line-height:1.45;color:var(--mu);margin-top:10px}
+.note{margin-top:14px;background:rgba(245,194,107,.12);border:1px solid rgba(245,194,107,.4);border-radius:16px;padding:14px;font-weight:700;font-size:14px;line-height:1.4}
+.hp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.hp div{position:relative;border-radius:12px;overflow:hidden;background:var(--card)}
+.hp img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}.hp div.no img{opacity:.25}
+.hp .ps{position:absolute;left:6px;top:6px;border-radius:99px;padding:3px 7px;font-size:10px;font-weight:900;background:rgba(0,0,0,.6)}.hp div.ok .ps{background:var(--green)}.hp div.wait .ps{background:var(--red)}
+.hp button{position:absolute;left:6px;right:6px;bottom:6px;border:0;border-radius:9px;padding:7px;font-weight:900;font-size:11px;background:rgba(251,247,238,.92);color:var(--bg2)}
+.hr{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.hr:first-of-type{border-top:0}
+.hr .n{color:var(--gold);font-size:18px}.hr b{font-weight:900}.hr small{display:block;font-size:12px;color:var(--mu);font-weight:700;margin-top:2px}.hr .p{font-size:15px}
 /* ---- экран ---- */
 body.tv{overflow:hidden}body.tv main{max-width:none;padding:0}body.tv .langsw,body.tv .tabs{display:none}body.tv .k{font-size:clamp(12px,1.1vw,22px)}
 .tvw{display:grid;grid-template-columns:min(28vw,52vh) minmax(0,1fr) minmax(260px,24vw);gap:3vw;padding:4vh 3vw;height:calc(100vh - 44px);align-items:start}
@@ -420,25 +447,36 @@ function tick(){
 
 /* ================= ЛИДЕР ================= */
 var H = null, hmsg = '', hph = {}, hmin = 20, hug = { k:'tree', n:5, pts:10, sec:120 }, hconf = '';
+var UGE = { tree:'🎄', cocoa:'☕', group:'🧣', host:'🎤', silly:'🤪' };
+function seg(attr, list, cur){ return '<div class="seg">' + list.map(function(x){ return '<button type="button" ' + attr + '="' + x[0] + '" class="' + (String(cur) === String(x[0]) ? 'on' : '') + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>'; }
+function sec(title, right, body){ return '<section class="sec"><div class="sec-h"><h3>' + title + '</h3>' + (right || '') + '</div>' + body + '</section>'; }
 function hostView(){
   if(!TOK){ app.innerHTML = '<div class="k">ДЛЯ ЛИДЕРОВ</div><h1>Агент<em>Рождества</em></h1><p class="l">Войди в 3:16 Check-in на этом устройстве, потом открой эту страницу снова.</p><a class="big" style="text-align:center;text-decoration:none" href="/app/">Открыть Check-in</a>'; return; }
   if(!H){ app.innerHTML = '<div class="wait"><div class="e">🎄</div></div>'; return; }
-  var st = H.st, h = '<div class="k">ДЛЯ ЛИДЕРОВ · ПУЛЬТ ИГРЫ</div><h1 style="font-size:clamp(36px,10vw,50px)">Агент<em>Рождества</em></h1>';
-  h += '<div class="stat"><div><b>' + H.agents.length + '</b><small>агентов</small></div><div><b>' + H.agents.reduce(function(s, x){ return s + x.n; }, 0) + '</b><small>миссий</small></div><div><b id="hgt">' + (st === 'live' ? mmss(H.t1 - now()) : st === 'over' ? 'конец' : 'ждём') + '</b><small>' + (st === 'live' ? 'до конца' : 'статус') + '</small></div></div>';
-  if(st === 'lobby'){ h += '<h2 style="font-size:22px;margin-top:20px">Длительность</h2><div class="sel">' + [10,15,20,25,30].map(function(m){ return '<button type="button" data-hm="' + m + '" class="' + (hmin === m ? 'on' : '') + '">' + m + ' мин</button>'; }).join('') + '</div><button class="big" type="button" data-h="start">▶ Начать операцию · ' + hmin + ' мин</button>'; }
+  var st = H.st, mis = H.agents.reduce(function(s, x){ return s + x.n; }, 0);
+  var stl = { lobby:['ЖДЁМ СТАРТА','w'], live:['ИДЁТ','l'], over:['ЗАВЕРШЕНА','o'] }[st] || ['', ''];
+  var h = '<div class="hh"><div><div class="k">Пульт ведущего</div><div class="ht">Агент <em>Рождества</em></div></div><span class="pill ' + stl[1] + '">' + stl[0] + '</span></div>';
+  h += '<div class="tiles"><div><small>Агентов</small><b>' + H.agents.length + '</b></div><div><small>Миссий</small><b>' + mis + '</b></div><div><small>' + (st === 'live' ? 'До конца' : 'Время') + '</small><b id="hgt">' + (st === 'live' ? mmss(H.t1 - now()) : st === 'over' ? '0:00' : hmin + ':00') + '</b></div></div>';
+  if(st === 'lobby') h += sec('▶ Старт', '', '<div class="lbl">Длительность операции</div>' + seg('data-hm', [10,15,20,25,30].map(function(m){ return [m, m + ' мин']; }), hmin) + '<button class="big" type="button" data-h="start">Начать операцию · ' + hmin + ' мин</button>');
   if(st === 'live'){
-    h += '<div class="hb"><button type="button" data-h="plus">+2 минуты</button><button type="button" class="r" data-h="end">Закончить сейчас</button></div>';
-    h += '<h2 style="font-size:22px;margin-top:20px">⚡ Срочная миссия</h2><div class="sel">' + Object.keys(URG).map(function(k){ return '<button type="button" data-uk="' + k + '" class="' + (hug.k === k ? 'on' : '') + '">' + esc(URG[k][0]) + '</button>'; }).join('') + '</div>' +
-      '<div class="sel">' + [3,5,10].map(function(n){ return '<button type="button" data-un="' + n + '" class="' + (hug.n === n ? 'on' : '') + '">первые ' + n + '</button>'; }).join('') + [60,120,180].map(function(s){ return '<button type="button" data-us="' + s + '" class="' + (hug.sec === s ? 'on' : '') + '">' + s / 60 + ' мин</button>'; }).join('') + '</div>' +
-      (H.ug && H.ug.until > now() ? '<div class="urg"><b>ИДЁТ СЕЙЧАС</b><p>' + esc((URG[H.ug.k] || URG.tree)[0]) + ' · выполнили ' + (H.ug.c || []).length + ' из ' + H.ug.n + '</p><button type="button" data-h="urgentStop">Остановить</button></div>' : '<button class="big" type="button" data-h="urgent">⚡ Запустить · +' + hug.pts + ' ★</button>');
+    h += '<div class="two"><button type="button" class="b2" data-h="plus">＋2 минуты</button><button type="button" class="b2 r" data-h="end">Закончить сейчас</button></div>';
+    var run = H.ug && H.ug.until > now();
+    var ub = run ? '<div class="urun"><div class="ut">' + (UGE[H.ug.k] || '⚡') + ' ' + esc((URG[H.ug.k] || URG.tree)[0]) + '</div><div class="ubar"><i style="width:' + Math.round((H.ug.c || []).length / H.ug.n * 100) + '%"></i></div><div class="um"><span>Выполнили ' + (H.ug.c || []).length + ' из ' + H.ug.n + '</span><span>⏱ ' + mmss(H.ug.until - now()) + '</span></div><button type="button" class="b2" data-h="urgentStop">Остановить</button></div>'
+      : '<div class="ulist">' + Object.keys(URG).map(function(k){ return '<button type="button" data-uk="' + k + '" class="' + (hug.k === k ? 'on' : '') + '"><span>' + UGE[k] + '</span>' + esc(URG[k][0]) + '<i></i></button>'; }).join('') + '</div>' +
+        '<div class="lbl">Сколько агентов</div>' + seg('data-un', [[3,'первые 3'],[5,'первые 5'],[10,'первые 10']], hug.n) +
+        '<div class="lbl">Время</div>' + seg('data-us', [[60,'1 мин'],[120,'2 мин'],[180,'3 мин']], hug.sec) +
+        '<button class="big" type="button" data-h="urgent">⚡ Запустить · +' + hug.pts + ' ★</button>';
+    h += sec('⚡ Срочная миссия', run ? '<span class="pill l">идёт</span>' : '', ub);
   }
-  if(st === 'over') h += '<p class="l">Операция завершена. На экране — пьедестал, ачивки и фото (одобренные ниже).</p>';
-  h += '<h2 style="font-size:22px;margin-top:22px">Рейтинг</h2>' + H.agents.slice(0, 10).map(function(x, i){ return '<div class="rk"><div class="n">' + (i + 1) + '</div><div>' + esc(cname(x.cn)) + '<small>' + esc(x.nm) + ' · код ' + esc(x.code) + ' · миссий ' + x.n + '</small></div><div>★ ' + x.pts + '</div></div>'; }).join('');
+  if(st === 'over') h += '<div class="note">Операция завершена. На экране сейчас пьедестал, ачивки вечера и фото.</div>';
   var w = H.photos.filter(function(p){ return p.st === 'wait'; }).length;
-  h += '<h2 style="font-size:22px;margin-top:22px">Фото на экран</h2><div class="sel"><button type="button" data-auto="0" class="' + (H.auto ? '' : 'on') + '">После проверки</button><button type="button" data-auto="1" class="' + (H.auto ? 'on' : '') + '">Сразу, без проверки</button></div>';
-  h += '<h2 style="font-size:22px;margin-top:22px">Фото · ' + H.photos.length + '</h2><p class="l">' + (H.auto ? 'Фото сразу вылетают на экран. Неподходящее нажми «скрыть».' : 'На экран попадают только одобренные: нажми «скрыть» на неподходящих, потом «Одобрить все».') + '</p>' + (w ? '<button class="big" type="button" data-h="photosOk" style="background:var(--green)">Одобрить все новые · ' + w + '</button>' : '') +
-    '<div class="hp">' + H.photos.slice().reverse().slice(0, 60).map(function(p){ return '<div class="' + (p.st === 'no' ? 'no' : '') + '"><img data-hph="' + p.id + '" ' + (hph[p.id] ? 'src="' + hph[p.id] + '"' : '') + ' alt=""><button type="button" data-hp="' + p.id + '" data-st="' + (p.st === 'ok' ? 'no' : p.st === 'no' ? 'ok' : 'no') + '">' + (p.st === 'ok' ? '✓ на экране · скрыть' : p.st === 'no' ? 'скрыто · вернуть' : 'новое · скрыть') + '</button></div>'; }).join('') + '</div>';
-  h += '<div class="hb" style="margin-top:22px"><a class="big ghost" style="text-align:center;text-decoration:none;font-size:14px" href="/xmas26/agent/screen/" target="_blank">Экран для проектора ↗</a>' + (hconf === 'reset' ? '<button type="button" class="r" data-h="resetGo">Точно стереть всё?</button>' : '<button type="button" data-h="reset">Сбросить игру</button>') + '</div>' + (hmsg ? '<div class="err">' + esc(hmsg) + '</div>' : '');
+  var pb = '<div class="lbl">Показывать на экране</div>' + seg('data-auto', [[0,'После проверки'],[1,'Сразу']], H.auto ? 1 : 0) +
+    '<p class="sub2">' + (H.auto ? 'Фото сразу вылетают на экран. Неподходящее — «скрыть».' : 'На экран попадают одобренные. Скрой неподходящие и нажми «Одобрить все».') + '</p>' +
+    (w ? '<button class="big g" type="button" data-h="photosOk">Одобрить все новые · ' + w + '</button>' : '') +
+    (H.photos.length ? '<div class="hp">' + H.photos.slice().reverse().slice(0, 60).map(function(p){ var lab = p.st === 'ok' ? '✓ на экране' : p.st === 'no' ? 'скрыто' : 'новое'; return '<div class="' + p.st + '"><img data-hph="' + p.id + '" ' + (hph[p.id] ? 'src="' + hph[p.id] + '"' : '') + ' alt=""><span class="ps">' + lab + '</span><button type="button" data-hp="' + p.id + '" data-st="' + (p.st === 'no' ? 'ok' : 'no') + '">' + (p.st === 'no' ? 'Вернуть' : 'Скрыть') + '</button></div>'; }).join('') + '</div>' : '<p class="sub2">Фото пока нет.</p>');
+  h += sec('📸 Фото', '<span class="cnt">' + H.photos.length + '</span>', pb);
+  h += sec('🏆 Рейтинг', '<span class="cnt">' + H.agents.length + '</span>', H.agents.length ? H.agents.slice(0, 10).map(function(x, i){ return '<div class="hr"><b class="n">' + (i + 1) + '</b><div><b>' + esc(cname(x.cn)) + '</b><small>' + esc(x.nm) + ' · код ' + esc(x.code) + ' · миссий ' + x.n + '</small></div><b class="p">★ ' + x.pts + '</b></div>'; }).join('') : '<p class="sub2">Пока никто не вошёл. QR на экране — teensparty.fun/xmas26/agent</p>');
+  h += '<div class="two" style="margin-top:18px"><a class="b2" href="/xmas26/agent/screen/" target="_blank">🖥 Экран для проектора</a>' + (hconf === 'reset' ? '<button type="button" class="b2 r" data-h="resetGo">Точно стереть всё?</button>' : '<button type="button" class="b2" data-h="reset">↺ Сбросить игру</button>') + '</div>' + (hmsg ? '<div class="err">' + esc(hmsg) + '</div>' : '');
   app.innerHTML = h;
   var need = H.photos.slice().reverse().slice(0, 60).map(function(p){ return p.id; }).filter(function(id){ return !hph[id]; }).slice(0, 12);
   if(need.length) call('agPhotos', [EID, need, '', TOK]).then(function(r){ if(r.ok){ r.data.forEach(function(x){ hph[x.id] = x.p; }); [].forEach.call(document.querySelectorAll('[data-hph]'), function(im){ if(hph[im.dataset.hph]) im.src = hph[im.dataset.hph]; }); } });
