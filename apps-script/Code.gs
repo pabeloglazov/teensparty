@@ -1564,7 +1564,7 @@ function agDone(eid, tok, mid, code, photo) {
       if (!photo) throw new Error('need_photo');
       u.c.push(me.id); g.ug = u; agSetGame_(eid, g);
       add.pts = +u.pts || AG_PTS_.u; me.ug = String((+me.ug || 0) + 1); me.ph = String((+me.ph || 0) + 1);
-      append_('Агенты фото', { id: uid_('P'), game: eid, agent: me.id, kind: 'U:' + u.k, photo, status: 'wait', ts: String(now) });
+      append_('Агенты фото', { id: uid_('P'), game: eid, agent: me.id, kind: 'U:' + u.k, photo, status: g.auto ? 'ok' : 'wait', ts: String(now) });
       agFeed_(eid, { k: 'ug', cn: +me.ni, x: u.k });
     } else {
       if (!me.m || mid !== me.m) throw new Error('old_mission');
@@ -1588,7 +1588,7 @@ function agDone(eid, tok, mid, code, photo) {
           if (got.length >= 5 && oa.indexOf('popular') < 0) { oa.push('popular'); op.ach = oa.join(','); op.pts = String((+other.pts || 0) + 3); agFeed_(eid, { k: 'ach', cn: +other.ni, x: 'popular' }); }
           update_('Агенты', other, op); }
       }
-      if (photo) { me.ph = String((+me.ph || 0) + 1); append_('Агенты фото', { id: uid_('P'), game: eid, agent: me.id, kind: mid, photo, status: 'wait', ts: String(now) }); }
+      if (photo) { me.ph = String((+me.ph || 0) + 1); append_('Агенты фото', { id: uid_('P'), game: eid, agent: me.id, kind: mid, photo, status: g.auto ? 'ok' : 'wait', ts: String(now) }); }
       if (fast) agFeed_(eid, { k: 'fast', cn: +me.ni, s: Math.round((now - +me.mt) / 1000) });
       Object.assign(me, agPick_(Object.assign({}, me), all, now));
     }
@@ -1620,6 +1620,7 @@ function agBoard(eid) {
     READS_ONCE_ = true; const all = ss_().getSheetByName('Агенты') ? rows_('Агенты').filter(x => x.game === eid) : [];
     const top = all.slice().sort((a, b) => (+b.pts || 0) - (+a.pts || 0) || (+a.ft || 9e15) - (+b.ft || 9e15));
     const o = Object.assign(agGameOut_(g, now), { agents: all.length, missions: all.reduce((s, x) => s + (+x.n || 0), 0), top: top.slice(0, g.st === 'over' ? 10 : 8).map(agPub_) });
+    if (g.st === 'live' && ss_().getSheetByName('Агенты фото')) o.recent = rows_('Агенты фото').filter(x => x.game === eid && x.status === 'ok').map(x => x.id).slice(-12);
     if (g.ug && g.st === 'live' && now < +g.ug.until) o.ug = { id: g.ug.id, k: g.ug.k, pts: +g.ug.pts, until: +g.ug.until, n: +g.ug.n, left: +g.ug.n - (g.ug.c || []).length };
     if (g.st === 'over') {
       const ach = {}; AG_ACH_.forEach(k => { const w = top.filter(x => agCsv_(x.ach).indexOf(k) >= 0); if (w.length) ach[k] = { n: w.length, who: w.slice(0, 3).map(x => +x.ni) }; });
@@ -1640,7 +1641,8 @@ function agPhotos(eid, ids, tok, token) {
     if (tok) { try { me = agFind_(eid, tok).me; } catch (e) {} }
     ids = (Array.isArray(ids) ? ids : []).slice(0, 12).map(String);
     if (!ss_().getSheetByName('Агенты фото')) return [];
-    return rows_('Агенты фото').filter(x => x.game === eid && ids.indexOf(x.id) >= 0 && (lead || x.status === 'ok' || (me && x.agent === me.id))).map(x => ({ id: x.id, p: x.photo, k: x.kind }));
+    const ags = rows_('Агенты').filter(x => x.game === eid);
+    return rows_('Агенты фото').filter(x => x.game === eid && ids.indexOf(x.id) >= 0 && (lead || x.status === 'ok' || (me && x.agent === me.id))).map(x => ({ id: x.id, p: x.photo, k: x.kind, cn: +((ags.find(a => a.id === x.agent) || {}).ni || 0) }));
   });
 }
 function agHostState(token, eid) {
@@ -1648,14 +1650,14 @@ function agHostState(token, eid) {
     auth_(token); READS_ONCE_ = true; agSheets_(); const now = Date.now(), g = agLive_(agGame_(eid), now);
     const all = rows_('Агенты').filter(x => x.game === eid).sort((a, b) => (+b.pts || 0) - (+a.pts || 0));
     const ph = rows_('Агенты фото').filter(x => x.game === eid).map(x => ({ id: x.id, st: x.status, k: x.kind, cn: +((all.find(a => a.id === x.agent) || {}).ni || 0) }));
-    return Object.assign(agGameOut_(g, now), { ug: g.ug || null, agents: all.map(x => Object.assign(agPub_(x), { code: x.code })), photos: ph });
+    return Object.assign(agGameOut_(g, now), { auto: !!g.auto, ug: g.ug || null, agents: all.map(x => Object.assign(agPub_(x), { code: x.code })), photos: ph });
   });
 }
 function agHost(token, eid, act, p) {
   return out_(() => lock_(() => {
     auth_(token); agEv_(eid); agSheets_(); p = p || {}; const now = Date.now(); let g = agLive_(agGame_(eid), now);
     if (act === 'start') {
-      const min = Math.max(5, Math.min(40, +p.min || 20)); g = { st: 'live', t0: now, t1: now + min * 60000 };
+      const min = Math.max(5, Math.min(40, +p.min || 20)); g = { st: 'live', t0: now, t1: now + min * 60000, auto: !!g.auto };
       const all = rows_('Агенты').filter(x => x.game === eid);
       all.forEach(r => update_('Агенты', r, agPick_(r, all, now)));
       agFeed_(eid, { k: 'start' });
@@ -1666,6 +1668,7 @@ function agHost(token, eid, act, p) {
       g.ug = { id: uid_('U'), k: String(p.k || 'u1').replace(/[^a-z0-9]/gi, '').slice(0, 8), n: Math.max(1, Math.min(30, +p.n || 5)), pts: Math.max(1, Math.min(30, +p.pts || 10)), until: now + Math.max(30, Math.min(600, +p.sec || 120)) * 1000, c: [] };
       agFeed_(eid, { k: 'urgent', x: g.ug.k });
     } else if (act === 'urgentStop') { g.ug = null; }
+    else if (act === 'auto') { g.auto = !!p.on; }
     else if (act === 'photo') { const r = rows_('Агенты фото').find(x => x.id === String(p.id) && x.game === eid); if (!r) throw new Error('not_found'); update_('Агенты фото', r, { status: p.st === 'ok' ? 'ok' : 'no' }); }
     else if (act === 'photosOk') { rows_('Агенты фото').filter(x => x.game === eid && x.status === 'wait').forEach(r => update_('Агенты фото', r, { status: 'ok' })); }
     else if (act === 'reset') {
