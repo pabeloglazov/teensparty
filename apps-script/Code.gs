@@ -1469,9 +1469,10 @@ function inviteJoin(by, form) {
 const AG_FACTS_ = ['pet','sib','winter','sport','langs','music','draw','first','tree','night','sweater','bake','cocoa','mand','snow','carol','games','spicy','travel','early','book','cook','video','dance'];
 const AG_MEET_ = ['m1','m2','m3','m4','m5','m6','m7','m8','m9','m10'];
 const AG_PHOTO_ = { p1: 1, p2: 1, p3: 1, p4: 1, p5: 0, p6: 0, p7: 1, p8: 0 }; // 1 — нужен код напарника
-const AG_PTS_ = { f: 8, m: 6, p: 5, u: 10 }, AG_SEC_ = { f: 180, m: 180, p: 150 }, AG_SKIPS_ = 2, AG_NAMES_ = 48;
+const AG_PTS_ = { f: 8, m: 6, p: 5, u: 10 }, AG_SEC_ = { f: 180, m: 180, p: 150 }, AG_SKIPS_ = 2, AG_NAMES_ = 80;
 const AG_ACH_ = ['first','bolt','deer','sweater','friends','papa','streak','sniper','ginger','santa','popular','late','star'];
-function agSheets_() { ['Агенты', 'Агенты фото'].forEach(n => { if (!ss_().getSheetByName(n)) ensure_(n); }); }
+// листы проверяем раз в 6 часов — иначе каждая запись открывает таблицу (это медленно)
+function agSheets_() { const c = CacheService.getScriptCache(); if (c.get('agsh')) return; ['Агенты', 'Агенты фото'].forEach(n => { if (!ss_().getSheetByName(n)) ensure_(n); }); c.put('agsh', '1', 21600); }
 function agGame_(eid) { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('AG_' + eid) || 'null') || { st: 'lobby' }; } catch (e) { return { st: 'lobby' }; } }
 function agSetGame_(eid, g) { PropertiesService.getScriptProperties().setProperty('AG_' + eid, JSON.stringify(g)); agDrop_(eid); }
 function agLive_(g, now) { if (g.st === 'live' && now >= +g.t1) { g.st = 'over'; } return g; }
@@ -1480,7 +1481,7 @@ function agFeed_(eid, item) {
   const c = CacheService.getScriptCache(), k = 'agf:' + eid; let f = []; try { f = JSON.parse(c.get(k) || '[]'); } catch (e) {}
   f.unshift(Object.assign({ t: Date.now() }, item)); c.put(k, JSON.stringify(f.slice(0, 14)), 21600);
 }
-function agEv_(eid) { const e = rows_('События').find(x => x.id === eid); if (!e) throw new Error('no_event'); return e; }
+function agEv_(eid) { const c = CacheService.getScriptCache(); if (c.get('agev:' + eid)) return true; const e = rows_('События').find(x => x.id === eid); if (!e) throw new Error('no_event'); c.put('agev:' + eid, '1', 21600); return e; }
 function agCsv_(v) { return String(v || '').split(',').filter(Boolean); }
 function agPub_(r) { return { cn: +r.ni, nm: String(r.name || ''), pts: +r.pts || 0, n: +r.n || 0, a: agCsv_(r.ach).length }; }
 function agLevel_(p) { return p >= 80 ? 3 : p >= 50 ? 2 : p >= 25 ? 1 : 0; }
@@ -1521,8 +1522,8 @@ function agPut_(eid, r) { PropertiesService.getScriptProperties().setProperty('A
 function agUpd_(eid, r, patch) { return agPut_(eid, Object.assign(r, patch)); }
 function agFind_(eid, tok) { const all = agAll_(eid), me = all.find(x => x.tok && x.tok === String(tok || '')); if (!me) throw new Error('no_agent'); return { all, me }; }
 function agJoin(eid, name, facts, lang) {
-  return out_(() => lock_(() => {
-    agEv_(eid); agSheets_(); const now = Date.now(), g = agLive_(agGame_(eid), now);
+  return out_(() => { agEv_(eid); agSheets_(); return lock_(() => { // проверки до очереди
+    const now = Date.now(), g = agLive_(agGame_(eid), now);
     if (g.st === 'over') throw new Error('game_over');
     name = String(name || '').replace(/[<>]/g, '').trim().split(/\s+/)[0].slice(0, 20); if (!name) throw new Error('need_name');
     facts = (Array.isArray(facts) ? facts : []).map(String).filter(f => AG_FACTS_.indexOf(f) >= 0);
@@ -1531,12 +1532,12 @@ function agJoin(eid, name, facts, lang) {
     let code; do { code = String(100 + Math.floor(Math.random() * 900)); } while (used.indexOf(code) >= 0);
     const free = []; for (let i = 0; i < AG_NAMES_; i++) if (nis.indexOf(i) < 0) free.push(i);
     const ni = free.length ? free[Math.floor(Math.random() * free.length)] : Math.floor(Math.random() * AG_NAMES_);
-    const r = { id: uid_('A'), game: eid, code, name, ni, lang: lang === 'en' ? 'en' : 'ru', facts: facts.join(','), tok: Utilities.getUuid().replace(/-/g, ''), ts: String(now), pts: '0', n: '0', sk: '0', ach: '', met: '', got: '', dn: '', st: '0', k: '0', ph: '0', ug: '0', ft: '' };
+    const r = { id: 'A' + Utilities.getUuid().replace(/-/g, '').slice(0, 16), game: eid, code, name, ni, lang: lang === 'en' ? 'en' : 'ru', facts: facts.join(','), tok: Utilities.getUuid().replace(/-/g, ''), ts: String(now), pts: '0', n: '0', sk: '0', ach: '', met: '', got: '', dn: '', st: '0', k: '0', ph: '0', ug: '0', ft: '' };
     if (facts.indexOf('sweater') >= 0) { r.ach = 'sweater'; r.pts = '3'; }
     if (g.st === 'live') Object.assign(r, agPick_(r, all.concat([r]), now));
     agPut_(eid, r); agDrop_(eid);
     return { tok: r.tok, me: agMeOut_(r, g, all.concat([r]), now), game: agGameOut_(g, now) };
-  }, 28000));
+  }, 28000); });
 }
 function agGameOut_(g, now) { return { st: g.st, t0: +g.t0 || 0, t1: +g.t1 || 0, now }; }
 function agMe(eid, tok) {
@@ -1559,8 +1560,19 @@ function agAch_(me, add, gained, all, g, now) {
   me.ach = has.join(',');
 }
 function agDone(eid, tok, mid, code, photo) {
-  return out_(() => { let pend = null; const res = lock_(() => {
-    agSheets_(); const now = Date.now(), g = agLive_(agGame_(eid), now);
+  return out_(() => { let pend = null; agSheets_();
+    // быстрые проверки без очереди: неверный код/нет фото отвечаем сразу, не занимая очередь
+    { const g0 = agLive_(agGame_(eid), Date.now()); if (g0.st !== 'live') throw new Error(g0.st === 'over' ? 'game_over' : 'not_started');
+      const f0 = agFind_(eid, tok), m0 = String(mid || ''), c0 = String(code || '').replace(/\D/g, ''), t0 = m0.charAt(0);
+      if (m0.indexOf('U:') !== 0) { if (m0 !== f0.me.m) throw new Error('old_mission');
+        const nc = t0 === 'f' || t0 === 'm' || (t0 === 'p' && AG_PHOTO_[m0]);
+        if (nc && Date.now() <= +f0.me.mx + 20000) { if (!/^\d{3}$/.test(c0)) throw new Error('need_code'); const o = f0.all.find(x => x.code === c0);
+          if (!o) throw new Error('bad_code'); if (o.id === f0.me.id) throw new Error('own_code');
+          if (t0 === 'f' && agCsv_(o.facts).indexOf(m0.slice(2)) < 0) throw new Error('wrong_agent');
+          if (t0 === 'm' && agCsv_(f0.me.met).indexOf(o.id) >= 0) throw new Error('already_met'); }
+        if (t0 === 'p' && !photo && Date.now() <= +f0.me.mx + 20000) throw new Error('need_photo'); } }
+    const res = lock_(() => {
+    const now = Date.now(), g = agLive_(agGame_(eid), now);
     if (g.st !== 'live') throw new Error(g.st === 'over' ? 'game_over' : 'not_started');
     const f = agFind_(eid, tok), all = f.all; let me = f.me; mid = String(mid || '');
     const isUg = mid.indexOf('U:') === 0, add = { pts: 0 }, gained = []; let other = null;
