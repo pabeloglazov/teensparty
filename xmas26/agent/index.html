@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Агент Рождества · TEENS PARTY</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#10231A">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+:root{--bg:#10231A;--bg2:#0C1C14;--card:#173226;--line:rgba(251,247,238,.16);--fg:#FBF7EE;--mu:rgba(251,247,238,.7);--red:#EF4444;--gold:#F5C26B;--green:#1F7A46;color-scheme:dark}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{background:radial-gradient(900px 700px at 50% 0%,#1b4630,var(--bg2) 70%) fixed,var(--bg2);color:var(--fg);font-family:Montserrat,system-ui,sans-serif;min-height:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0;background:url(/xmas26/gl/flakes.webp) 0 0/768px auto;opacity:.07}
+.band{position:sticky;top:0;z-index:20;height:44px;background:url(/xmas26/sweater/band.jpg) left center/auto 100% repeat-x;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.langsw{position:fixed;top:6px;right:max(10px,env(safe-area-inset-right));z-index:30;display:flex;border:2px solid var(--fg);border-radius:10px;overflow:hidden;background:var(--bg2)}
+.langsw button{border:0;background:transparent;padding:5px 11px;font-weight:900;font-size:12px}.langsw button.on{background:var(--fg);color:var(--bg2)}
+main{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:18px max(18px,env(safe-area-inset-left)) 120px}
+.k{font-weight:800;font-size:12px;letter-spacing:.2em;color:var(--gold);text-transform:uppercase}
+h1{font-weight:900;font-size:clamp(40px,12vw,58px);line-height:.88;letter-spacing:-.04em;text-transform:uppercase;margin-top:10px;text-wrap:balance}
+h1 em{font-style:normal;color:var(--red);display:block}
+h2{font-weight:900;font-size:clamp(26px,7.4vw,34px);line-height:1.05;letter-spacing:-.02em;margin-top:10px;text-wrap:balance}
+p.l{font-size:15px;line-height:1.45;color:var(--mu);margin-top:10px}
+.big{display:block;width:100%;border:0;border-radius:18px;padding:18px;margin-top:14px;font-weight:900;font-size:18px;letter-spacing:.02em;text-transform:uppercase;background:var(--red);color:#fff;box-shadow:0 10px 24px rgba(239,68,68,.25)}
+.big:disabled{opacity:.5}.big.ghost{background:transparent;border:2px solid var(--fg);box-shadow:none;color:var(--fg)}
+.langbig{display:grid;gap:14px;margin-top:26px}
+.langbig button{border:3px solid var(--fg);background:var(--fg);color:var(--bg2);border-radius:22px;padding:26px 20px;font-weight:900;font-size:34px;display:flex;align-items:center;justify-content:space-between}
+.langbig button:nth-child(2){background:transparent;color:var(--fg)}
+.langbig small{font-size:14px;font-weight:700;opacity:.7}
+.inp{display:block;width:100%;margin-top:16px;border:3px solid var(--fg);background:var(--fg);color:var(--bg2);border-radius:18px;padding:18px;font:800 22px Montserrat,sans-serif;outline:none}
+.inp.code{text-align:center;font-size:44px;letter-spacing:.35em;padding:12px;font-weight:900}
+.steps{display:flex;gap:6px;margin-top:12px}.steps i{flex:1;height:7px;border-radius:9px;background:rgba(251,247,238,.2)}.steps i.on{background:var(--gold)}
+.bk{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--fg);color:var(--bg2);border-radius:18px;padding:15px 16px;margin-top:10px;font-weight:800;font-size:17px;line-height:1.2;border:3px solid transparent}
+.bk i{flex:0 0 34px;height:34px;border:3px solid var(--bg2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:20px;color:#fff}
+.bk.on{border-color:var(--gold)}.bk.on i{background:var(--green);border-color:var(--green)}
+.reveal{text-align:center;margin-top:20px}.reveal .e{font-size:96px;line-height:1;animation:pop .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{0%{transform:scale(.2) rotate(-20deg);opacity:0}70%{transform:scale(1.1) rotate(4deg);opacity:1}100%{transform:none}}
+.reveal b{display:block;font-weight:900;font-size:clamp(30px,9vw,42px);margin-top:10px;line-height:1.05}
+.codebig{display:inline-block;margin-top:16px;background:var(--fg);color:var(--bg2);border-radius:22px;padding:14px 26px}
+.codebig small{display:block;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;opacity:.7}
+.codebig b{font-size:64px;letter-spacing:.18em;margin:0;line-height:1}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.nm{font-weight:900;font-size:22px;line-height:1.1}
+.sub{font-size:13px;font-weight:700;color:var(--mu);margin-top:4px}
+.pts{flex:0 0 auto;background:var(--gold);color:var(--bg2);font-weight:900;border-radius:999px;padding:7px 13px;font-size:16px}
+.mycode{display:flex;align-items:center;justify-content:space-between;margin-top:12px;background:rgba(251,247,238,.08);border:1px solid var(--line);border-radius:14px;padding:9px 14px;font-weight:800;font-size:13px}
+.mycode b{font-size:26px;letter-spacing:.2em;color:var(--gold)}
+.gt{display:flex;justify-content:space-between;align-items:center;margin-top:10px;background:rgba(251,247,238,.08);border-radius:14px;padding:9px 14px;font-weight:800;font-size:13px}
+.gt b{font-size:24px;color:var(--gold);font-variant-numeric:tabular-nums}
+.card{background:var(--fg);color:var(--bg2);border-radius:24px;padding:18px;margin-top:14px;border:3px solid var(--gold)}
+.mtag{font-weight:900;font-size:12px;letter-spacing:.14em;color:var(--red);text-transform:uppercase}
+.mtxt{font-weight:900;font-size:22px;line-height:1.18;margin-top:8px}
+.timer{display:flex;align-items:center;gap:10px;margin-top:14px}.bar{flex:1;height:10px;border-radius:9px;background:rgba(16,35,26,.12);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold));transition:width 1s linear}
+.tt{font-weight:900;font-size:22px;color:var(--red);font-variant-numeric:tabular-nums;min-width:58px;text-align:right}
+.hint{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:12px;font-weight:700;color:rgba(16,35,26,.6)}
+.card .inp{border-color:var(--bg2);background:#fff;margin-top:12px}
+.photo{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:12px;border:3px dashed var(--bg2);background:transparent;color:var(--bg2);border-radius:16px;padding:14px;font-weight:900;font-size:16px}
+.photo img{width:56px;height:74px;object-fit:cover;border-radius:8px}
+.row{display:flex;gap:10px;margin-top:14px}.row button{flex:1;border-radius:14px;padding:14px 10px;font-weight:900;font-size:15px;border:2px solid var(--bg2);background:transparent;color:var(--bg2)}
+.row .ok{background:var(--green);border-color:var(--green);color:#fff;flex:1.4}
+.err{margin-top:10px;color:var(--red);font-weight:800;font-size:14px}
+.urg{background:var(--red);border-radius:18px;padding:14px;margin-top:14px;color:#fff}
+.urg b{display:block;font-size:12px;letter-spacing:.14em;font-weight:900}.urg p{font-weight:800;font-size:16px;margin-top:4px;line-height:1.3}
+.urg button{margin-top:10px;width:100%;border:0;border-radius:12px;padding:12px;background:#fff;color:var(--red);font-weight:900;font-size:15px}
+.next{margin-top:14px;background:rgba(251,247,238,.08);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13px;font-weight:700;line-height:1.4;color:var(--mu)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;background:rgba(12,28,20,.96);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(8px)}
+.tabs button{flex:1;border:0;background:transparent;border-radius:14px;padding:8px 4px;font-weight:800;font-size:12px;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabs button span{font-size:22px}.tabs button.on{color:var(--fg);background:rgba(251,247,238,.1)}
+.ach{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.a{background:rgba(251,247,238,.07);border:1px solid var(--line);border-radius:18px;padding:12px 6px;text-align:center}
+.a .e{font-size:34px}.a b{display:block;font-size:12px;font-weight:900;margin-top:4px;line-height:1.15}.a small{display:block;font-size:10.5px;color:var(--mu);margin-top:4px;line-height:1.25}
+.a.off{opacity:.35;filter:grayscale(1)}.a.on{border-color:var(--gold);background:rgba(245,194,107,.14)}
+.rk{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:12px 14px;margin-top:8px;font-weight:900}
+.rk .n{color:var(--gold);font-size:20px}.rk small{display:block;font-size:12px;font-weight:700;color:var(--mu)}.rk.me{outline:3px solid var(--gold)}.rk.f{background:var(--red)}.rk.f .n{color:#fff}
+.toast{position:fixed;left:50%;top:60px;z-index:40;transform:translateX(-50%);background:var(--gold);color:var(--bg2);border-radius:18px;padding:12px 18px;font-weight:900;font-size:15px;box-shadow:0 14px 30px rgba(0,0,0,.4);display:flex;gap:10px;align-items:center;max-width:92vw;animation:tin .35s ease}
+.toast span{font-size:30px}@keyframes tin{from{opacity:0;transform:translate(-50%,-14px)}}
+.medal{text-align:center;margin-top:14px}.medal .e{font-size:84px}.medal b{display:block;font-size:36px;font-weight:900}.medal small{font-size:14px;font-weight:700;color:var(--mu)}
+.mini{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px;font-size:30px}
+.phs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.phs img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;background:var(--card)}
+.wait{text-align:center;margin-top:24px}.wait .e{font-size:70px;animation:bob 2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-8px)}}
+#file{position:fixed;left:-999px;opacity:0}
+/* ---- лидер ---- */
+.hb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.hb button{border:2px solid var(--fg);background:transparent;border-radius:14px;padding:14px 8px;font-weight:900;font-size:14px}
+.hb button.r{background:var(--red);border-color:var(--red);color:#fff}.hb button.g{background:var(--green);border-color:var(--green);color:#fff}
+.stat{display:flex;gap:10px;margin-top:12px}.stat div{flex:1;background:var(--card);border-radius:14px;padding:12px;text-align:center}.stat b{display:block;font-size:26px;font-weight:900;color:var(--gold)}.stat small{font-size:11px;font-weight:700;color:var(--mu)}
+.hp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.hp div{position:relative}.hp img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;background:var(--card)}.hp div.no img{opacity:.25}
+.hp button{position:absolute;left:6px;right:6px;bottom:6px;border:0;border-radius:9px;padding:6px;font-weight:900;font-size:11px;background:rgba(0,0,0,.65);color:#fff}
+.sel{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.sel button{border:2px solid var(--line);background:transparent;border-radius:999px;padding:8px 12px;font-weight:800;font-size:13px}.sel button.on{background:var(--fg);color:var(--bg2);border-color:var(--fg)}
+/* ---- экран ---- */
+body.tv{overflow:hidden}body.tv main{max-width:none;padding:0}body.tv .langsw,body.tv .tabs{display:none}body.tv .k{font-size:clamp(12px,1.1vw,22px)}
+.tvw{display:grid;grid-template-columns:min(28vw,52vh) minmax(0,1fr) minmax(260px,24vw);gap:3vw;padding:4vh 3vw;height:calc(100vh - 44px);align-items:start}
+.tvl h1{font-size:clamp(36px,4.3vw,100px)}.tvl .qr{background:#fff;border-radius:28px;padding:18px;margin-top:3vh;width:100%}.tvl .qr img{width:100%;display:block;image-rendering:pixelated}
+.tvl .go{font-weight:900;font-size:clamp(28px,3.6vw,72px);margin-top:1.5vh;text-align:center}.tvl .hint2{font-weight:700;font-size:clamp(13px,1.1vw,20px);color:var(--mu);margin-top:6px;text-align:center}
+.tvr{display:grid;grid-template-columns:3.4vw 1fr auto;align-items:center;gap:16px;background:var(--card);border-radius:24px;padding:2vh 1.8vw;margin-top:1.6vh;font-weight:900;font-size:clamp(18px,1.9vw,40px);transition:transform .6s}
+.tvr .n{color:var(--gold)}.tvr>div:nth-child(2){min-width:0;line-height:1.1}.tvr small{display:block;font-size:.5em;font-weight:700;color:var(--mu)}.tvr.f{background:var(--red)}.tvr.f .n{color:#fff}
+.tvt{background:var(--card);border-radius:22px;padding:2vh 1.4vw;text-align:center}.tvt small{font-size:clamp(12px,1vw,18px);font-weight:800;letter-spacing:.14em;color:var(--gold)}
+.tvt b{display:block;font-size:clamp(40px,6.4vw,130px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1.05}
+.tvu{background:var(--red);border-radius:22px;padding:2vh 1.4vw;margin-top:1.6vh}.tvu small{font-size:clamp(11px,.9vw,16px);font-weight:900;letter-spacing:.14em}.tvu p{font-weight:900;font-size:clamp(16px,1.5vw,28px);line-height:1.2;margin-top:6px}.tvu b{display:block;font-size:clamp(28px,3vw,56px);font-weight:900;margin-top:6px;font-variant-numeric:tabular-nums}
+.tvf{background:rgba(251,247,238,.07);border-radius:16px;padding:1.2vh 1vw;margin-top:1.2vh;font-weight:700;font-size:clamp(13px,1.3vw,26px);line-height:1.3}
+.stage{position:fixed;inset:44px 0 0 0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(1200px 800px at 50% 30%,#1b4630,var(--bg2) 75%)}
+.stage h1{font-size:clamp(40px,6vw,120px)}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:2vw;margin-top:4vh}.pod>div{width:min(22vw,320px);opacity:0;transform:translateY(40px);transition:all .8s cubic-bezier(.2,.8,.2,1)}.pod>div.on{opacity:1;transform:none}
+.pod .e{font-size:clamp(50px,6vw,110px)}.pod b{display:block;font-weight:900;font-size:clamp(20px,2vw,38px);line-height:1.1}.pod small{display:block;font-weight:800;font-size:clamp(13px,1.2vw,22px);color:var(--mu);margin:6px 0 10px}
+.pod .st{border-radius:22px 22px 0 0;display:flex;justify-content:center;padding-top:2vh;font-weight:900;font-size:clamp(40px,5vw,96px);color:var(--bg2)}
+.achs{display:grid;grid-template-columns:repeat(5,1fr);gap:1.6vw;margin-top:4vh;width:min(88vw,1500px)}.achs div{background:var(--card);border-radius:22px;padding:2vh 1vw;opacity:0;animation:ain .5s ease forwards}@keyframes ain{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.achs .e{font-size:clamp(36px,3.6vw,70px)}.achs b{display:block;font-weight:900;font-size:clamp(16px,1.5vw,28px);margin-top:6px}.achs small{display:block;font-weight:700;font-size:clamp(12px,1vw,18px);color:var(--mu);margin-top:6px;line-height:1.3}
+.show img{height:72vh;max-width:80vw;object-fit:cover;aspect-ratio:3/4;border-radius:24px;border:10px solid var(--fg);box-shadow:0 30px 80px rgba(0,0,0,.5);animation:tin .6s ease}
+#conf{position:fixed;inset:0;z-index:50;pointer-events:none}
+@media (max-width:760px){.tvw{grid-template-columns:1fr;height:auto}}
+</style>
+</head>
+<body>
+<div id="snow"></div>
+<div class="band"></div>
+<div class="langsw" id="langsw"><button type="button" data-l="ru">RU</button><button type="button" data-l="en">EN</button></div>
+<main id="app"></main>
+<nav class="tabs" id="tabs" hidden></nav>
+<input type="file" id="file" accept="image/*" capture="environment">
+<canvas id="conf"></canvas>
+<script>
+(function(){
+var API = 'https://script.google.com/macros/s/AKfycbw1J4PnxNLtZ8H8dCWhJpTiAeA2V-X5RWmJdB6VQPr_IFzemiKS-y_SW50PvR0dAnL6Cg/exec';
+var EID = 'EMWJ5HI0V1X', URL_PLAY = 'https://teensparty.fun/xmas26/agent/';
+var MODE = /\/host\/?$/.test(location.pathname) ? 'host' : /\/screen\/?$/.test(location.pathname) ? 'screen' : 'play';
+var KEY = 'tp_agent_' + EID, TOK = ''; try{ TOK = localStorage.getItem('sol_tok') || ''; }catch(e){}
+var $ = function(s){ return document.querySelector(s); }, app = $('#app');
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function call(fn, args){ return fetch(API, { method:'POST', body:JSON.stringify({ fn:fn, args:args }) }).then(function(r){ return r.json(); }); }
+function store(o){ try{ if(o) localStorage.setItem(KEY, JSON.stringify(o)); else localStorage.removeItem(KEY); }catch(e){} }
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY) || 'null'); }catch(e){ return null; } }
+
+/* ---------------- тексты ---------------- */
+var NAMES = [['Пряничный Лис','Gingerbread Fox','🦊'],['Мятная Звезда','Peppermint Star','⭐'],['Снежный Олень','Snowy Reindeer','🦌'],['Ёлочный Ниндзя','Pine Ninja','🥷'],['Какао-Бобр','Cocoa Beaver','🦫'],['Северный Пингвин','Northern Penguin','🐧'],['Шоколадный Медведь','Chocolate Bear','🐻'],['Серебряный Колокольчик','Silver Bell','🔔'],['Ледяной Ёж','Frosty Hedgehog','🦔'],['Зефирный Кот','Marshmallow Cat','🐱'],['Полярная Сова','Polar Owl','🦉'],['Карамельная Трость','Candy Cane','🍭'],['Метельный Волк','Blizzard Wolf','🐺'],['Хрустальная Снежинка','Crystal Snowflake','❄️'],['Каминный Дракон','Fireplace Dragon','🐉'],['Тайный Эльф','Secret Elf','🧝'],['Мандариновый Тигр','Tangerine Tiger','🐯'],['Сахарная Сосулька','Sugar Icicle','🧊'],['Бархатный Снеговик','Velvet Snowman','⛄'],['Звонкая Гирлянда','Twinkle Lights','💡'],['Ореховый Щелкунчик','Nutcracker','🥜'],['Морозный Кролик','Frosty Bunny','🐰'],['Золотой Ангел','Golden Angel','👼'],['Вьюжный Енот','Snowstorm Raccoon','🦝'],['Имбирный Пёс','Ginger Pup','🐶'],['Клюквенная Белка','Cranberry Squirrel','🐿️'],['Ночная Комета','Midnight Comet','☄️'],['Пушистая Варежка','Fluffy Mitten','🧤'],['Тёплый Шарф','Cozy Scarf','🧣'],['Блестящий Шар','Shiny Ornament','🔴'],['Санный Гонщик','Sled Racer','🛷'],['Подарочный Бант','Gift Bow','🎀'],['Снежный Барс','Snow Leopard','🐆'],['Лунный Тюлень','Moon Seal','🦭'],['Ванильная Печенька','Vanilla Cookie','🍪'],['Белый Медвежонок','Polar Cub','🐻‍❄️'],['Звёздный Капитан','Star Captain','🚀'],['Северное Сияние','Northern Lights','🌌'],['Мерцающая Свеча','Glowing Candle','🕯️'],['Секретный Снеговик','Undercover Snowman','☃️'],['Мармеладный Мишка','Gummy Bear','🧸'],['Еловая Шишка','Pine Cone','🌲'],['Ледяной Конькобежец','Ice Skater','⛸️'],['Тайный Санта','Secret Santa','🎅'],['Волшебный Глобус','Snow Globe','🔮'],['Хвойный Дятел','Pine Woodpecker','🐦'],['Сонный Морж','Sleepy Walrus','🐋'],['Звёздный Пряник','Starry Cookie','🌟']];
+var FACTS = {
+  pet:['Есть домашний питомец','I have a pet','Найди агента, у которого есть питомец, и узнай, как его зовут.','Find an agent who has a pet and ask its name.'],
+  sib:['Есть брат или сестра','I have a brother or sister','Найди агента, у которого есть брат или сестра, и узнай, кто из них старше.','Find an agent with a brother or sister and ask who is older.'],
+  winter:['Родился(ась) зимой','I was born in winter','Найди агента, который родился зимой, и узнай, в какой день.','Find an agent born in winter and ask which day.'],
+  sport:['Занимаюсь спортом','I play a sport','Найди агента, который занимается спортом, и узнай, каким.','Find an agent who plays a sport and ask which one.'],
+  langs:['Говорю на 3+ языках','I speak 3+ languages','Найди агента, который говорит на трёх языках, и узнай, на каких.','Find an agent who speaks 3+ languages and ask which ones.'],
+  music:['Играю на инструменте','I play an instrument','Найди агента, который играет на инструменте, и узнай, на каком.','Find an agent who plays an instrument and ask which one.'],
+  draw:['Люблю рисовать','I like to draw','Найди агента, который любит рисовать, и узнай, что он рисует чаще всего.','Find an agent who likes to draw and ask what they draw most.'],
+  first:['На TEENS PARTY впервые','First time at TEENS PARTY','Найди агента, который здесь впервые, и узнай, кто его позвал.','Find an agent who is here for the first time and ask who invited them.'],
+  tree:['Дома живая ёлка','Real Christmas tree at home','Найди агента, у которого дома живая ёлка, и узнай, кто её наряжает.','Find an agent with a real tree at home and ask who decorates it.'],
+  night:['Открываю подарки ночью','I open presents at night','Найди агента, который открывает подарки ночью, и узнай самый неожиданный подарок.','Find an agent who opens presents at night and ask about their most surprising gift.'],
+  sweater:['Пришёл(ла) в ugly sweater','I came in an ugly sweater','Найди агента в ugly sweater и узнай, откуда этот свитер.','Find an agent in an ugly sweater and ask where it came from.'],
+  bake:['Пеку рождественское печенье','I bake Christmas cookies','Найди агента, который печёт печенье, и узнай его любимое.','Find an agent who bakes cookies and ask their favorite kind.'],
+  cocoa:['Какао вкуснее чая','Cocoa beats tea','Найди агента, который выбирает какао, и узнай: с зефирками или без?','Find an agent who picks cocoa and ask: marshmallows or not?'],
+  mand:['Обожаю мандарины','I love tangerines','Найди агента, который обожает мандарины, и узнай, сколько он может съесть за раз.','Find an agent who loves tangerines and ask how many they can eat at once.'],
+  snow:['Видел(а) снег на Рождество','I’ve seen snow on Christmas','Найди агента, который видел снег на Рождество, и узнай, где это было.','Find an agent who has seen snow on Christmas and ask where.'],
+  carol:['Знаю рождественскую песню наизусть','I know a Christmas song by heart','Найди агента, который знает рождественскую песню наизусть, и спойте вместе одну строчку.','Find an agent who knows a Christmas song by heart and sing one line together.'],
+  games:['Играю в видеоигры','I play video games','Найди агента, который играет в видеоигры, и узнай его любимую игру.','Find an agent who plays video games and ask their favorite.'],
+  spicy:['Люблю острое','I love spicy food','Найди агента, который любит острое, и узнай самое острое, что он ел.','Find an agent who loves spicy food and ask the spiciest thing they’ve eaten.'],
+  travel:['Был(а) в другой стране','I’ve been to another country','Найди агента, который был в другой стране, и узнай, в какой.','Find an agent who has been abroad and ask which country.'],
+  early:['Встаю раньше всех','I’m an early bird','Найди агента, который встаёт раньше всех, и узнай, во сколько.','Find an early bird and ask what time they get up.'],
+  book:['Читаю книги для удовольствия','I read books for fun','Найди агента, который любит читать, и узнай последнюю прочитанную книгу.','Find an agent who reads for fun and ask about the last book they read.'],
+  cook:['Умею готовить','I can cook','Найди агента, который умеет готовить, и узнай его фирменное блюдо.','Find an agent who can cook and ask their signature dish.'],
+  video:['Снимаю видео или рилсы','I make videos or reels','Найди агента, который снимает видео, и узнай, про что его ролики.','Find an agent who makes videos and ask what they are about.'],
+  dance:['Люблю танцевать','I love to dance','Найди агента, который любит танцевать, и попроси показать любимое движение.','Find an agent who loves to dance and ask them to show their favorite move.']
+};
+var STEPS = [['about','Обо мне','About me',['pet','sib','winter','sport','langs','music','draw','first']],['xmas','Рождество и ты','Christmas & you',['tree','night','sweater','bake','cocoa','mand','snow','carol']],['secret','Секреты агента','Agent secrets',['games','spicy','travel','early','book','cook','video','dance']]];
+var MEET = {
+  m1:['Найди того, с кем ты ещё ни разу не говорил, и узнай его рождественскую традицию.','Find someone you’ve never talked to and ask about their Christmas tradition.'],
+  m2:['Узнай у нового человека, какой подарок он хочет на Рождество.','Ask someone new what gift they want for Christmas.'],
+  m3:['Найди агента из другой школы и узнай его любимый праздничный фильм.','Find an agent from another school and ask their favorite holiday movie.'],
+  m4:['Узнай у нового знакомого, какая песня у него сейчас на повторе.','Ask someone new which song is on repeat for them right now.'],
+  m5:['Найди агента младше тебя и узнай его суперсилу.','Find an agent younger than you and ask about their superpower.'],
+  m6:['Найди агента старше тебя и попроси совет на новый год.','Find an agent older than you and ask for advice for the new year.'],
+  m7:['Узнай у нового человека самое смешное, что случалось с ним зимой.','Ask someone new about the funniest thing that happened to them in winter.'],
+  m8:['Найди нового агента и придумайте вместе секретное приветствие.','Find a new agent and invent a secret handshake together.'],
+  m9:['Узнай у нового знакомого, за что он благодарен в этом году.','Ask someone new what they are thankful for this year.'],
+  m10:['Найди агента, у которого день рождения ближе всего к твоему.','Find an agent whose birthday is closest to yours.']
+};
+var PHOTO = {
+  p1:['Сделайте селфи вдвоём в позе двух эльфов на задании.','Take a selfie together posing as two elves on a mission.'],
+  p2:['Сфоткайтесь вдвоём так, будто вы олени в упряжке Санты.','Take a photo together as reindeer pulling Santa’s sleigh.'],
+  p3:['Селфи вдвоём: один серьёзный, другой в рождественском восторге.','A selfie: one of you serious, the other in total Christmas joy.'],
+  p4:['Групповое фото минимум из 4 агентов. Введи код любого из них.','A group photo of at least 4 agents. Enter the code of any of them.'],
+  p5:['Фото с организатором. Он тоже агент, но засекреченный.','A photo with the organizer. He’s an agent too, but undercover.'],
+  p6:['Сфоткай самый рождественский предмет на вечеринке.','Photograph the most Christmassy thing at the party.'],
+  p7:['Найди агента, на котором есть твой цвет, и сделайте селфи.','Find an agent wearing your color and take a selfie.'],
+  p8:['Сфоткай «улику»: самый подозрительный предмет на вечеринке.','Photograph the “evidence”: the most suspicious object at the party.']
+};
+var NEEDCODE = { p1:1, p2:1, p3:1, p4:1, p7:1 };
+var URG = {
+  tree:['Сфоткайся у ёлки','Take a photo by the Christmas tree'],
+  cocoa:['Сфоткайся с кружкой какао','Take a photo with a cup of cocoa'],
+  group:['Групповое фото 5 агентов в свитерах','Group photo of 5 agents in sweaters'],
+  host:['Сфоткайся с ведущим','Take a photo with the host'],
+  silly:['Самое смешное лицо с другом','Funniest face with a friend']
+};
+var ACH = {
+  first:['❄️','Первый снег','First Snow','Первая миссия','First mission'],
+  bolt:['⚡','Молния','Lightning','Миссия быстрее 45 секунд','A mission in under 45 s'],
+  deer:['🦌','Оленья упряжка','Reindeer Team','3 знакомства подряд','3 code missions in a row'],
+  sweater:['🧣','Свитер-шпион','Sweater Spy','Пришёл в ugly sweater','Came in an ugly sweater'],
+  friends:['🤝','Новые друзья','New Friends','5 разных агентов','5 different agents'],
+  papa:['📸','Папарацци','Paparazzi','3 фото на миссиях','3 mission photos'],
+  streak:['🔥','Серия ×5','Streak ×5','5 миссий без пропуска','5 missions without a skip'],
+  sniper:['🎯','Снайпер','Sniper','2 срочные миссии','2 urgent missions'],
+  ginger:['🍪','Пряник','Gingerbread','8 миссий','8 missions'],
+  santa:['🎅','Санта-агент','Santa Agent','12 миссий','12 missions'],
+  popular:['⭐','Звезда вечеринки','Party Star','Твой код ввели 5 агентов','5 agents entered your code'],
+  late:['🌙','Последняя минута','Last Minute','Миссия в последнюю минуту','A mission in the last minute'],
+  star:['🌟','Звезда ёлки','Tree Topper','Топ-3 по итогам','Top 3 at the end']
+};
+var LVL = [['Эльф','Elf'],['Агент','Agent'],['Старший агент','Senior Agent'],['Санта-агент','Santa Agent']];
+var T = {
+ ru:{chooseL:'Выбери язык',start:'Агент<em>Рождества</em>',intro:'Ты — тайный агент Рождества. Ответь на вопросы досье, получи кодовое имя и выполняй миссии: знакомься, находи агентов, делай фото.',name:'Как тебя зовут?',namePh:'Твоё имя',next:'Дальше →',step:'Досье агента · шаг {i} из 3',stepP:'Отметь всё, что про тебя. По этим фактам тебя будут искать другие агенты. Можно ничего не отмечать.',getName:'Получить кодовое имя ✦',yourName:'Твоё кодовое имя',yourCode:'Твой код',codeTip:'Скажи этот код агенту, который тебя нашёл. Твои миссии подтверждаются кодами других агентов.',lobbyH:'Жди сигнала',lobbyP:'Операция начнётся, когда ведущий даст старт. Держи телефон рядом.',toGame:'Ясно, агент ✓',myCode:'Мой код',end:'До конца операции',mission:'Миссия',tF:'Найди',tM:'Познакомься',tP:'Фото',enterCode:'Найди агента и спроси его код',codePh:'Код',addPhoto:'📷 Сделать фото',retake:'Переснять',skip:'Пропуск ({n})',done:'Выполнено ✓',fast:'Быстрее 1 мин — ×2',expire:'Не успел — новая миссия',urgent:'⚡ Срочно · всем агентам',urgentBtn:'📷 Сфоткать · +{p} ★',left:'осталось мест: {n}',next1:'Дальше: после этой миссии сразу придёт следующая.',tabM:'Миссия',tabA:'Ачивки',tabR:'Рейтинг',achH:'Мои ачивки',rankH:'Рейтинг агентов',you:'это ты',overH:'Операция<em>завершена</em>',place:'{n} место',of:'из {t}',stats:'★ {p} · миссий: {n} · знакомств: {m}',myPhotos:'📸 Мои фото',prize:'🎁 Подойди к организатору за призом!',thanks:'Спасибо, агент! Смотри итоги на большом экране.',gotPts:'+{p} ★',newAch:'Новая ачивка',e_need_code:'Введи код агента (3 цифры)',e_bad_code:'Такого кода нет. Проверь цифры',e_own_code:'Это твой собственный код 🙂',e_wrong_agent:'У этого агента нет такого факта в досье. Найди другого',e_already_met:'С этим агентом ты уже знакомился. Найди нового',e_need_photo:'Нужно фото',e_bad_photo:'Не получилось открыть фото',e_no_skips:'Пропуски закончились',e_game_over:'Операция уже завершена',e_not_started:'Операция ещё не началась',e_urgent_full:'Места в срочной миссии закончились',e_urgent_over:'Срочная миссия закончилась',e_net:'Нет связи. Попробуй ещё раз',e_need_name:'Напиши своё имя',e_urgent_done:'Ты уже выполнил эту срочную миссию',e_old_mission:'Миссия уже сменилась',e_full:'Мест в игре больше нет',e_not_live:'Операция сейчас не идёт',e_no_event:'Игра не найдена',expired:'Время вышло — вот новая миссия',waitWave:'Операция идёт',lvl:'Уровень: {l}',codeHint:'Знакомься: спроси код у агента и введи его здесь',pAchs:'{n} ачивок'},
+ en:{chooseL:'Choose your language',start:'Christmas<em>Agent</em>',intro:'You are a secret Christmas agent. Fill in your file, get a code name and complete missions: meet people, find agents, take photos.',name:'What’s your name?',namePh:'Your name',next:'Next →',step:'Agent file · step {i} of 3',stepP:'Tick everything that’s true about you. Other agents will look for you by these facts. You can skip them.',getName:'Get my code name ✦',yourName:'Your code name',yourCode:'Your code',codeTip:'Tell this code to the agent who found you. Your missions are confirmed with other agents’ codes.',lobbyH:'Wait for the signal',lobbyP:'The operation starts when the host gives the signal. Keep your phone close.',toGame:'Got it, agent ✓',myCode:'My code',end:'Operation ends in',mission:'Mission',tF:'Find',tM:'Meet',tP:'Photo',enterCode:'Find the agent and ask for their code',codePh:'Code',addPhoto:'📷 Take a photo',retake:'Retake',skip:'Skip ({n})',done:'Done ✓',fast:'Under 1 min — ×2',expire:'Time’s up — new mission',urgent:'⚡ Urgent · all agents',urgentBtn:'📷 Take photo · +{p} ★',left:'spots left: {n}',next1:'Next: as soon as you finish, a new mission arrives.',tabM:'Mission',tabA:'Badges',tabR:'Ranking',achH:'My badges',rankH:'Agent ranking',you:'you',overH:'Operation<em>complete</em>',place:'#{n}',of:'of {t}',stats:'★ {p} · missions: {n} · people met: {m}',myPhotos:'📸 My photos',prize:'🎁 Go to the organizer for your prize!',thanks:'Thank you, agent! Watch the results on the big screen.',gotPts:'+{p} ★',newAch:'New badge',e_need_code:'Enter the agent’s code (3 digits)',e_bad_code:'No such code. Check the digits',e_own_code:'That’s your own code 🙂',e_wrong_agent:'This agent doesn’t have that fact. Find another one',e_already_met:'You already met this agent. Find someone new',e_need_photo:'A photo is required',e_bad_photo:'Couldn’t open the photo',e_no_skips:'No skips left',e_game_over:'The operation is over',e_not_started:'The operation hasn’t started yet',e_urgent_full:'No spots left in the urgent mission',e_urgent_over:'The urgent mission is over',e_net:'No connection. Try again',e_need_name:'Write your name',e_urgent_done:'You already did this urgent mission',e_old_mission:'Your mission has changed',e_full:'The game is full',e_not_live:'The operation is not running',e_no_event:'Game not found',expired:'Time’s up — here is a new mission',waitWave:'Operation in progress',lvl:'Level: {l}',codeHint:'Meet people: ask an agent for their code and enter it here',pAchs:'{n} badges'}
+};
+var S = load() || {}, L = MODE !== 'play' ? 'ru' : S.lang || ((navigator.language || 'ru').slice(0, 2) === 'ru' ? 'ru' : 'en');
+function t(k, v){ var s = (T[L] && T[L][k]) || T.ru[k] || k; if(v) Object.keys(v).forEach(function(x){ s = s.split('{' + x + '}').join(v[x]); }); return s; }
+function li(){ return L === 'en' ? 1 : 0; }
+function cname(i, both){ var n = NAMES[+i % NAMES.length] || NAMES[0]; return both ? n[0] + ' / ' + n[1] + ' ' + n[2] : n[li()] + ' ' + n[2]; }
+function emo(i){ return (NAMES[+i % NAMES.length] || NAMES[0])[2]; }
+function mtext(m){ if(!m) return ''; var t0 = m.charAt(0); if(t0 === 'f'){ var f = FACTS[m.slice(2)]; return f ? f[2 + li()] : ''; } if(t0 === 'm') return (MEET[m] || [])[li()] || ''; if(t0 === 'p') return (PHOTO[m] || [])[li()] || ''; return ''; }
+function needCode(m){ var c = m.charAt(0); return c === 'f' || c === 'm' || !!NEEDCODE[m]; }
+function mmss(ms){ ms = Math.max(0, ms); var s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+function setLang(l){ L = l; S.lang = l; store(S); document.documentElement.lang = l; paintLang(); render(); }
+function paintLang(){ [].forEach.call(document.querySelectorAll('#langsw button'), function(b){ b.classList.toggle('on', b.dataset.l === L); }); }
+$('#langsw').addEventListener('click', function(e){ var b = e.target.closest('button'); if(b) setLang(b.dataset.l); });
+var TQ = [], tOn = false;
+function toast(h, ms){ TQ.push([h, ms || 2400]); if(!tOn) tNext(); }
+function tNext(){ var x = TQ.shift(); if(!x){ tOn = false; return; } tOn = true; var d = document.createElement('div'); d.className = 'toast'; d.innerHTML = x[0]; document.body.appendChild(d); setTimeout(function(){ d.remove(); setTimeout(tNext, 150); }, x[1]); }
+var skew = 0; function now(){ return Date.now() + skew; }
+function sync(g){ if(g && g.now) skew = g.now - Date.now(); }
+
+/* ---------------- фото ---------------- */
+var draft = '', photoFor = null;
+function shrink(file, cb){
+  var fail = function(){ toast(esc(t('e_bad_photo'))); }, url = URL.createObjectURL(file), im = new Image();
+  im.onerror = function(){ URL.revokeObjectURL(url); fail(); };
+  im.onload = function(){ try{
+    var W = im.naturalWidth || im.width, H = im.naturalHeight || im.height; if(!W || !H){ URL.revokeObjectURL(url); return fail(); }
+    var tw = W, th = H; if(W / H > .75){ tw = H * .75; } else { th = W / .75; } var sx = (W - tw) / 2, sy = Math.max(0, (H - th) * .35);
+    var base = document.createElement('canvas'); base.width = Math.min(720, Math.round(tw)); base.height = Math.round(base.width / .75);
+    base.getContext('2d').drawImage(im, sx, sy, tw, th, 0, 0, base.width, base.height); URL.revokeObjectURL(url);
+    var sizes = [640, 560, 480, 420, 360, 300, 240], qs = [.75, .65, .55, .45], out = '';
+    for(var i = 0; i < sizes.length; i++){ var w = Math.min(sizes[i], base.width), c = document.createElement('canvas'); c.width = w; c.height = Math.round(w / .75);
+      var g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(base, 0, 0, c.width, c.height);
+      for(var j = 0; j < qs.length; j++){ out = c.toDataURL('image/jpeg', qs[j]); if(out.length <= 46000) return cb(out); } }
+    fail();
+  }catch(e){ fail(); } };
+  im.src = url; }
+$('#file').addEventListener('change', function(e){ var f = e.target.files[0]; e.target.value = ''; if(!f) return; shrink(f, function(d){ if(photoFor === 'urgent'){ sendUrgent(d); } else { draft = d; render(); } }); });
+
+/* ================= ИГРОК ================= */
+var lastM = '', ME = null, G = null, tab = 'm', step = -1, form = { name:'', facts:{} }, busy = false, err = '', board = null, myPh = {};
+function render(){
+  if(MODE !== 'play') return;
+  var tabs = $('#tabs');
+  if(!S.tok){ tabs.hidden = true; return renderJoin(); }
+  if(!ME){ tabs.hidden = true; app.innerHTML = '<div class="wait"><div class="e">🎄</div></div>'; return; }
+  if(G && G.st === 'over'){ tabs.hidden = true; return renderOver(); }
+  if(S.reveal){ tabs.hidden = true; return renderReveal(); }
+  if(!G || G.st !== 'live'){ tabs.hidden = true; return renderLobby(); }
+  tabs.hidden = false;
+  tabs.innerHTML = [['m','🕵️',t('tabM')],['a','🏅',t('tabA')],['r','🏆',t('tabR')]].map(function(x){ return '<button type="button" data-tab="' + x[0] + '" class="' + (tab === x[0] ? 'on' : '') + '"><span>' + x[1] + '</span>' + esc(x[2]) + '</button>'; }).join('');
+  if(tab === 'a') return renderAch(); if(tab === 'r') return renderRank();
+  renderMission();
+}
+$('#tabs').addEventListener('click', function(e){ var b = e.target.closest('[data-tab]'); if(!b) return; tab = b.dataset.tab; if(tab === 'r') loadBoard(); render(); scrollTo(0, 0); });
+function renderJoin(){
+  if(step === -1 && !S.lang){
+    app.innerHTML = '<div class="k">TEENS PARTY · CHRISTMAS</div><h1>' + T.ru.start + '</h1><h2 style="margin-top:26px">Выбери язык<br><span style="color:var(--mu)">Choose your language</span></h2><div class="langbig"><button type="button" data-lang="ru">РУС <small>Русский</small></button><button type="button" data-lang="en">ENG <small>English</small></button></div>';
+    return; }
+  if(step <= 0){ step = 0;
+    app.innerHTML = '<div class="k">TEENS PARTY · CHRISTMAS</div><h1>' + t('start') + '</h1><p class="l">' + esc(t('intro')) + '</p><h2 style="margin-top:22px">' + esc(t('name')) + '</h2><input class="inp" id="nm" maxlength="20" autocomplete="given-name" placeholder="' + esc(t('namePh')) + '" value="' + esc(form.name) + '">' + (err ? '<div class="err">' + esc(err) + '</div>' : '') + '<button class="big" type="button" data-a="n0">' + esc(t('next')) + '</button>';
+    return; }
+  var st = STEPS[step - 1];
+  app.innerHTML = '<div class="k">' + esc(t('step', { i:step })) + '</div><div class="steps">' + [1,2,3].map(function(i){ return '<i class="' + (i <= step ? 'on' : '') + '"></i>'; }).join('') + '</div><h2>' + esc(st[1 + li()]) + '</h2><p class="l">' + esc(t('stepP')) + '</p>' +
+    st[3].map(function(f){ var on = !!form.facts[f]; return '<button type="button" class="bk' + (on ? ' on' : '') + '" data-f="' + f + '"><i>' + (on ? '✓' : '') + '</i><span>' + esc(FACTS[f][li()]) + '</span></button>'; }).join('') +
+    (err ? '<div class="err">' + esc(err) + '</div>' : '') + '<button class="big" type="button" data-a="' + (step < 3 ? 'n' + step : 'join') + '"' + (busy ? ' disabled' : '') + '>' + esc(step < 3 ? t('next') : t('getName')) + '</button>' +
+    '<button class="big ghost" type="button" data-a="back" style="margin-top:10px">←</button>';
+}
+function renderReveal(){
+  app.innerHTML = '<div class="reveal"><div class="k">' + esc(t('yourName')) + '</div><div class="e">' + emo(ME.cn) + '</div><b>' + esc(cname(ME.cn).replace(/\s\S+$/, '')) + '</b><div class="codebig"><small>' + esc(t('yourCode')) + '</small><b>' + esc(ME.code) + '</b></div><p class="l">' + esc(t('codeTip')) + '</p></div><button class="big" type="button" data-a="revealOk">' + esc(t('toGame')) + '</button>';
+}
+function head(){
+  return '<div class="top"><div><div class="k">' + T[L].start.replace(/<\/?em>/g, ' ').trim() + '</div><div class="nm">' + esc(cname(ME.cn)) + '</div><div class="sub">#' + ME.place + ' · ' + esc(LVL[ME.lvl || 0][li()]) + ' · ' + esc(t('pAchs', { n:(ME.ach || []).length })) + '</div></div><div class="pts">★ ' + ME.pts + '</div></div>' +
+    '<div class="mycode"><span>' + esc(t('myCode')) + '</span><b>' + esc(ME.code) + '</b></div>';
+}
+function renderLobby(){
+  app.innerHTML = head() + '<div class="wait"><div class="e">🎁</div><h2>' + esc(t('lobbyH')) + '</h2><p class="l">' + esc(t('lobbyP')) + '</p></div><p class="l" style="text-align:center">' + esc(t('codeTip')) + '</p>';
+}
+function renderMission(){
+  var m = ME.m, c = m ? m.charAt(0) : '', h = head();
+  h += '<div class="gt"><span>' + esc(t('end')) + '</span><b id="gt">' + mmss(G.t1 - now()) + '</b></div>';
+  if(ME.ug) h += '<div class="urg"><b>' + esc(t('urgent')) + '</b><p>' + esc((URG[ME.ug.k] || URG.tree)[li()]) + ' · <span id="ugt">' + mmss(ME.ug.until - now()) + '</span></p><p style="font-size:13px;opacity:.9">' + esc(t('left', { n:ME.ug.left })) + '</p><button type="button" data-a="ug">' + esc(t('urgentBtn', { p:ME.ug.pts })) + '</button></div>';
+  if(m){
+    var pts = { f:8, m:6, p:5 }[c], tag = { f:t('tF'), m:t('tM'), p:t('tP') }[c];
+    h += '<div class="card"><div class="mtag">' + esc(t('mission')) + ' · ' + esc(tag) + ' · +' + pts + ' ★</div><div class="mtxt">' + esc(mtext(m)) + '</div>' +
+      '<div class="timer"><div class="bar"><i id="mbar" style="width:' + pct() + '%"></i></div><div class="tt" id="mt">' + mmss(ME.mx - now()) + '</div></div><div class="hint"><span>' + esc(t('fast')) + '</span><span>' + esc(t('expire')) + '</span></div>';
+    if(needCode(m)) h += '<input class="inp code" id="code" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" placeholder="' + esc(t('codePh')) + '"><div class="hint"><span>' + esc(t('enterCode')) + '</span></div>';
+    if(c === 'p') h += '<button type="button" class="photo" data-a="photo">' + (draft ? '<img src="' + draft + '" alt="">' + esc(t('retake')) : esc(t('addPhoto'))) + '</button>';
+    h += (err ? '<div class="err">' + esc(err) + '</div>' : '') + '<div class="row"><button type="button" data-a="skip"' + (ME.sk < 1 || busy ? ' disabled' : '') + '>' + esc(t('skip', { n:ME.sk })) + '</button><button type="button" class="ok" data-a="done"' + (busy ? ' disabled' : '') + '>' + esc(t('done')) + '</button></div></div>';
+  }
+  h += '<div class="next">' + esc(t('next1')) + '<br>' + esc(t('codeHint')) + '</div>';
+  var keep = $('#code') && lastM === m ? $('#code').value : ''; lastM = m; app.innerHTML = h; if(keep && $('#code')) $('#code').value = keep;
+}
+function pct(){ if(!ME || !ME.mx) return 0; return Math.max(0, Math.min(100, (ME.mx - now()) / (ME.mx - ME.mt) * 100)); }
+function renderAch(){
+  var has = ME.ach || [];
+  app.innerHTML = head() + '<h2>' + esc(t('achH')) + ' · ' + has.length + '/' + Object.keys(ACH).length + '</h2><div class="ach">' + Object.keys(ACH).map(function(k){ var a = ACH[k], on = has.indexOf(k) >= 0; return '<div class="a ' + (on ? 'on' : 'off') + '"><div class="e">' + a[0] + '</div><b>' + esc(a[1 + li()]) + '</b><small>' + esc(a[3 + li()]) + '</small></div>'; }).join('') + '</div>';
+}
+function renderRank(){
+  var b = board, h = head() + '<h2>' + esc(t('rankH')) + '</h2>';
+  if(b && b.top) h += b.top.map(function(x, i){ var me = x.cn === ME.cn; return '<div class="rk' + (i === 0 ? ' f' : '') + (me ? ' me' : '') + '"><div class="n">' + (i + 1) + '</div><div>' + esc(cname(x.cn)) + (me ? ' · ' + esc(t('you')) : '') + '<small>' + esc(t('pAchs', { n:x.a })) + '</small></div><div>★ ' + x.pts + '</div></div>'; }).join('');
+  app.innerHTML = h;
+}
+function renderOver(){
+  var p = ME.place, md = p === 1 ? '🥇' : p === 2 ? '🥈' : p === 3 ? '🥉' : '🎄';
+  var h = '<div class="k">TEENS PARTY · CHRISTMAS</div><h1>' + t('overH') + '</h1><div class="medal"><div class="e">' + md + '</div><b>' + esc(t('place', { n:p })) + ' <span style="font-size:.5em;color:var(--mu)">' + esc(t('of', { t:ME.total })) + '</span></b><small>' + esc(cname(ME.cn)) + '<br>' + esc(t('stats', { p:ME.pts, n:ME.n, m:ME.met })) + '</small></div>';
+  h += '<div class="mini">' + (ME.ach || []).map(function(k){ return ACH[k] ? '<span title="' + esc(ACH[k][1 + li()]) + '">' + ACH[k][0] + '</span>' : ''; }).join('') + '</div>';
+  h += '<div class="big" style="text-align:center;margin-top:18px;' + (p > 3 ? 'background:var(--card);box-shadow:none' : '') + '">' + esc(p <= 3 ? t('prize') : t('thanks')) + '</div>';
+  if(ME.photos && ME.photos.length){ h += '<h2 style="font-size:22px;margin-top:22px">' + esc(t('myPhotos')) + '</h2><div class="phs">' + ME.photos.map(function(id){ return '<img data-ph="' + id + '" ' + (myPh[id] ? 'src="' + myPh[id] + '"' : '') + ' alt="">'; }).join('') + '</div>';
+    var need = ME.photos.filter(function(id){ return !myPh[id]; }); if(need.length) call('agPhotos', [EID, need, S.tok, '']).then(function(r){ if(r.ok){ r.data.forEach(function(x){ myPh[x.id] = x.p; }); render(); } }); }
+  app.innerHTML = h;
+}
+function errText(e){ return T[L]['e_' + e] || T.ru['e_' + e] || t('e_net'); }
+function gotFx(r){
+  if(!r || !r.got) return; var g = r.got;
+  if(g.pts) toast('<span>⭐</span>' + esc(t('gotPts', { p:g.pts })));
+  (g.ach || []).forEach(function(k){ var a = ACH[k]; if(a){ toast('<span>' + a[0] + '</span><div>' + esc(t('newAch')) + ': «' + esc(a[1 + li()]) + '»</div>', 2800); confetti(70); } });
+}
+app.addEventListener('click', function(e){
+  var b = e.target.closest('[data-a],[data-f],[data-lang]'); if(!b || busy) return;
+  if(b.dataset.lang){ setLang(b.dataset.lang); step = 0; render(); return; }
+  if(b.dataset.f){ form.facts[b.dataset.f] = !form.facts[b.dataset.f]; render(); return; }
+  var a = b.dataset.a; err = '';
+  if(a === 'n0'){ form.name = ($('#nm').value || '').trim(); if(!form.name){ err = t('e_need_name'); render(); return; } step = 1; render(); scrollTo(0, 0); return; }
+  if(a === 'n1' || a === 'n2'){ step++; render(); scrollTo(0, 0); return; }
+  if(a === 'back'){ step = Math.max(0, step - 1); render(); return; }
+  if(a === 'join'){ busy = true; render();
+    call('agJoin', [EID, form.name, Object.keys(form.facts).filter(function(k){ return form.facts[k]; }), L]).then(function(r){ busy = false;
+      if(!r.ok){ err = errText(r.error); render(); return; }
+      S = { tok:r.data.tok, lang:L, reveal:1 }; store(S); ME = r.data.me; G = r.data.game; sync(G); render(); scrollTo(0, 0); confetti(90);
+    }).catch(function(){ busy = false; err = t('e_net'); render(); }); return; }
+  if(a === 'revealOk'){ S.reveal = 0; store(S); render(); return; }
+  if(a === 'photo'){ photoFor = 'm'; $('#file').click(); return; }
+  if(a === 'ug'){ photoFor = 'urgent'; $('#file').click(); return; }
+  if(a === 'skip'){ busy = true; render(); call('agSkip', [EID, S.tok, false]).then(function(r){ busy = false; if(!r.ok){ err = errText(r.error); render(); return; } ME = r.data.me; G = r.data.game; sync(G); draft = ''; render(); }).catch(function(){ busy = false; err = t('e_net'); render(); }); return; }
+  if(a === 'done'){
+    var m = ME.m, code = $('#code') ? $('#code').value.replace(/\D/g, '') : '';
+    if(needCode(m) && code.length !== 3){ err = t('e_need_code'); render(); return; }
+    if(m.charAt(0) === 'p' && !draft){ err = t('e_need_photo'); render(); return; }
+    busy = true; render();
+    call('agDone', [EID, S.tok, m, code, m.charAt(0) === 'p' ? draft : '']).then(function(r){ busy = false;
+      if(!r.ok){ err = errText(r.error); render(); return; }
+      if(r.data.expired) toast('⏱ ' + esc(t('expired')));
+      ME = r.data.me; G = r.data.game; sync(G); draft = ''; render(); scrollTo(0, 0); gotFx(r.data);
+    }).catch(function(){ busy = false; err = t('e_net'); render(); }); }
+});
+app.addEventListener('keydown', function(e){ if(e.key === 'Enter' && e.target.id === 'nm'){ var b = app.querySelector('[data-a="n0"]'); if(b) b.click(); } });
+function sendUrgent(d){
+  if(!ME || !ME.ug) return; busy = true;
+  call('agDone', [EID, S.tok, 'U:' + ME.ug.id, '', d]).then(function(r){ busy = false; if(!r.ok){ toast(esc(errText(r.error))); refresh(); return; } ME = r.data.me; G = r.data.game; sync(G); render(); gotFx(r.data); }).catch(function(){ busy = false; toast(esc(t('e_net'))); });
+}
+var refreshing = false, autoSkip = false;
+function refresh(){
+  if(!S.tok || refreshing) return; refreshing = true;
+  call('agMe', [EID, S.tok]).then(function(r){ refreshing = false;
+    if(!r.ok){ if(r.error === 'no_agent'){ S = { lang:L }; store(S); ME = null; step = 0; render(); } return; }
+    var was = G && G.st; ME = r.data.me; G = r.data.game; sync(G);
+    if(was && was !== 'over' && G.st === 'over') confetti(160);
+    if(!busy && !(document.activeElement && document.activeElement.id === 'code' && document.activeElement.value)) render();
+  }).catch(function(){ refreshing = false; });
+}
+function loadBoard(){ call('agBoard', [EID]).then(function(r){ if(r.ok){ board = r.data; if(MODE === 'play' && tab === 'r') render(); } }); }
+function tick(){
+  if(MODE !== 'play' || !ME || !G) return;
+  if(G.st === 'live' && now() >= G.t1){ refresh(); return; }
+  var gt = $('#gt'); if(gt) gt.textContent = mmss(G.t1 - now());
+  var mt = $('#mt'), mb = $('#mbar'); if(mt) mt.textContent = mmss(ME.mx - now()); if(mb) mb.style.width = pct() + '%';
+  var ug = $('#ugt'); if(ug && ME.ug) ug.textContent = mmss(ME.ug.until - now());
+  if(G.st === 'live' && ME.m && now() > ME.mx + 1500 && !busy && !autoSkip){ autoSkip = true;
+    call('agSkip', [EID, S.tok, true]).then(function(r){ autoSkip = false; if(r.ok){ ME = r.data.me; G = r.data.game; sync(G); draft = ''; err = ''; toast('⏱ ' + esc(t('expired'))); render(); } else refresh(); }).catch(function(){ autoSkip = false; }); }
+}
+
+/* ================= ЛИДЕР ================= */
+var H = null, hmsg = '', hph = {}, hmin = 20, hug = { k:'tree', n:5, pts:10, sec:120 }, hconf = '';
+function hostView(){
+  if(!TOK){ app.innerHTML = '<div class="k">ДЛЯ ЛИДЕРОВ</div><h1>Агент<em>Рождества</em></h1><p class="l">Войди в 3:16 Check-in на этом устройстве, потом открой эту страницу снова.</p><a class="big" style="text-align:center;text-decoration:none" href="/app/">Открыть Check-in</a>'; return; }
+  if(!H){ app.innerHTML = '<div class="wait"><div class="e">🎄</div></div>'; return; }
+  var st = H.st, h = '<div class="k">ДЛЯ ЛИДЕРОВ · ПУЛЬТ ИГРЫ</div><h1 style="font-size:clamp(36px,10vw,50px)">Агент<em>Рождества</em></h1>';
+  h += '<div class="stat"><div><b>' + H.agents.length + '</b><small>агентов</small></div><div><b>' + H.agents.reduce(function(s, x){ return s + x.n; }, 0) + '</b><small>миссий</small></div><div><b id="hgt">' + (st === 'live' ? mmss(H.t1 - now()) : st === 'over' ? 'конец' : 'ждём') + '</b><small>' + (st === 'live' ? 'до конца' : 'статус') + '</small></div></div>';
+  if(st === 'lobby'){ h += '<h2 style="font-size:22px;margin-top:20px">Длительность</h2><div class="sel">' + [10,15,20,25,30].map(function(m){ return '<button type="button" data-hm="' + m + '" class="' + (hmin === m ? 'on' : '') + '">' + m + ' мин</button>'; }).join('') + '</div><button class="big" type="button" data-h="start">▶ Начать операцию · ' + hmin + ' мин</button>'; }
+  if(st === 'live'){
+    h += '<div class="hb"><button type="button" data-h="plus">+2 минуты</button><button type="button" class="r" data-h="end">Закончить сейчас</button></div>';
+    h += '<h2 style="font-size:22px;margin-top:20px">⚡ Срочная миссия</h2><div class="sel">' + Object.keys(URG).map(function(k){ return '<button type="button" data-uk="' + k + '" class="' + (hug.k === k ? 'on' : '') + '">' + esc(URG[k][0]) + '</button>'; }).join('') + '</div>' +
+      '<div class="sel">' + [3,5,10].map(function(n){ return '<button type="button" data-un="' + n + '" class="' + (hug.n === n ? 'on' : '') + '">первые ' + n + '</button>'; }).join('') + [60,120,180].map(function(s){ return '<button type="button" data-us="' + s + '" class="' + (hug.sec === s ? 'on' : '') + '">' + s / 60 + ' мин</button>'; }).join('') + '</div>' +
+      (H.ug && H.ug.until > now() ? '<div class="urg"><b>ИДЁТ СЕЙЧАС</b><p>' + esc((URG[H.ug.k] || URG.tree)[0]) + ' · выполнили ' + (H.ug.c || []).length + ' из ' + H.ug.n + '</p><button type="button" data-h="urgentStop">Остановить</button></div>' : '<button class="big" type="button" data-h="urgent">⚡ Запустить · +' + hug.pts + ' ★</button>');
+  }
+  if(st === 'over') h += '<p class="l">Операция завершена. На экране — пьедестал, ачивки и фото (одобренные ниже).</p>';
+  h += '<h2 style="font-size:22px;margin-top:22px">Рейтинг</h2>' + H.agents.slice(0, 10).map(function(x, i){ return '<div class="rk"><div class="n">' + (i + 1) + '</div><div>' + esc(cname(x.cn)) + '<small>' + esc(x.nm) + ' · код ' + esc(x.code) + ' · миссий ' + x.n + '</small></div><div>★ ' + x.pts + '</div></div>'; }).join('');
+  var w = H.photos.filter(function(p){ return p.st === 'wait'; }).length;
+  h += '<h2 style="font-size:22px;margin-top:22px">Фото · ' + H.photos.length + '</h2><p class="l">На экран в конце попадают только одобренные. Нажми «Скрыть» на неподходящих, потом «Одобрить все».</p>' + (w ? '<button class="big" type="button" data-h="photosOk" style="background:var(--green)">Одобрить все новые · ' + w + '</button>' : '') +
+    '<div class="hp">' + H.photos.slice().reverse().slice(0, 60).map(function(p){ return '<div class="' + (p.st === 'no' ? 'no' : '') + '"><img data-hph="' + p.id + '" ' + (hph[p.id] ? 'src="' + hph[p.id] + '"' : '') + ' alt=""><button type="button" data-hp="' + p.id + '" data-st="' + (p.st === 'ok' ? 'no' : p.st === 'no' ? 'ok' : 'no') + '">' + (p.st === 'ok' ? '✓ на экране · скрыть' : p.st === 'no' ? 'скрыто · вернуть' : 'новое · скрыть') + '</button></div>'; }).join('') + '</div>';
+  h += '<div class="hb" style="margin-top:22px"><a class="big ghost" style="text-align:center;text-decoration:none;font-size:14px" href="/xmas26/agent/screen/" target="_blank">Экран для проектора ↗</a>' + (hconf === 'reset' ? '<button type="button" class="r" data-h="resetGo">Точно стереть всё?</button>' : '<button type="button" data-h="reset">Сбросить игру</button>') + '</div>' + (hmsg ? '<div class="err">' + esc(hmsg) + '</div>' : '');
+  app.innerHTML = h;
+  var need = H.photos.slice().reverse().slice(0, 60).map(function(p){ return p.id; }).filter(function(id){ return !hph[id]; }).slice(0, 12);
+  if(need.length) call('agPhotos', [EID, need, '', TOK]).then(function(r){ if(r.ok){ r.data.forEach(function(x){ hph[x.id] = x.p; }); [].forEach.call(document.querySelectorAll('[data-hph]'), function(im){ if(hph[im.dataset.hph]) im.src = hph[im.dataset.hph]; }); } });
+}
+function hostLoad(){ if(!TOK) return hostView(); call('agHostState', [TOK, EID]).then(function(r){ if(!r.ok){ if(r.error === 'auth'){ app.innerHTML = '<p class="l">Нет доступа. Войди в 3:16 Check-in.</p>'; return; } hmsg = r.error; } else { H = r.data; sync(H); } hostView(); }).catch(function(){}); }
+function hostAct(act, p){ hmsg = ''; call('agHost', [TOK, EID, act, p || {}]).then(function(r){ if(!r.ok) hmsg = r.error; hconf = ''; hostLoad(); }); }
+if(MODE === 'host') app.addEventListener('click', function(e){
+  var b = e.target.closest('[data-h],[data-hm],[data-uk],[data-un],[data-us],[data-hp]'); if(!b) return;
+  if(b.dataset.hm){ hmin = +b.dataset.hm; return hostView(); }
+  if(b.dataset.uk){ hug.k = b.dataset.uk; return hostView(); } if(b.dataset.un){ hug.n = +b.dataset.un; return hostView(); } if(b.dataset.us){ hug.sec = +b.dataset.us; return hostView(); }
+  if(b.dataset.hp){ var ph = H.photos.find(function(x){ return x.id === b.dataset.hp; }); if(ph) ph.st = b.dataset.st; hostView(); return hostAct('photo', { id:b.dataset.hp, st:b.dataset.st }); }
+  var a = b.dataset.h;
+  if(a === 'start') return hostAct('start', { min:hmin });
+  if(a === 'plus') return hostAct('plus', { min:2 });
+  if(a === 'end') return hostAct('end');
+  if(a === 'urgent') return hostAct('urgent', hug);
+  if(a === 'urgentStop') return hostAct('urgentStop');
+  if(a === 'photosOk') return hostAct('photosOk');
+  if(a === 'reset'){ hconf = 'reset'; return hostView(); }
+  if(a === 'resetGo') return hostAct('reset');
+});
+
+/* ================= ЭКРАН ================= */
+var B = null, stageOn = false, phCache = {}, showT = null;
+function qrImg(){ var q = qrcode(0, 'M'); q.addData(URL_PLAY); q.make(); return q.createImgTag(8, 0); }
+function screenView(){
+  if(!B){ app.innerHTML = ''; return; }
+  if(B.st === 'over'){ if(!stageOn) startStage(); return; }
+  stageOn = false; var st = document.querySelector('.stage'); if(st) st.remove();
+  var h = '<div class="tvw"><div class="tvl"><div class="k">TEENS PARTY · CHRISTMAS</div><h1>Агент<em>Рождества</em></h1><div class="qr">' + qrImg() + '</div><div class="go">ИГРАЙ · PLAY</div><div class="hint2">teensparty.fun/xmas26/agent</div></div><div>';
+  h += '<div class="k">Рейтинг агентов · Agent ranking</div>';
+  if(B.top && B.top.length) h += B.top.slice(0, 5).map(function(x, i){ return '<div class="tvr' + (i === 0 ? ' f' : '') + '"><div class="n">' + (i + 1) + '</div><div>' + esc(cname(x.cn)) + '<small>' + esc(cname(x.cn, true).split(' / ')[1]) + ' · ' + x.a + ' 🏅</small></div><div>★ ' + x.pts + '</div></div>'; }).join('');
+  else h += '<div class="tvr"><div class="n">🎄</div><div>Сканируй QR и заполни досье<small>Scan the QR and fill in your file</small></div><div></div></div>';
+  h += '</div><div><div class="tvt"><small>' + (B.st === 'live' ? 'ДО КОНЦА · TIME LEFT' : 'АГЕНТОВ · AGENTS') + '</small><b id="tvt">' + (B.st === 'live' ? mmss(B.t1 - now()) : B.agents) + '</b></div>';
+  if(B.ug && B.ug.until > now()) h += '<div class="tvu"><small>⚡ СРОЧНАЯ МИССИЯ · URGENT</small><p>' + esc(URG[B.ug.k] ? URG[B.ug.k][0] : '') + '<br><span style="opacity:.8;font-size:.8em">' + esc(URG[B.ug.k] ? URG[B.ug.k][1] : '') + '</span></p><b id="tvu">' + mmss(B.ug.until - now()) + '</b><small>мест · spots: ' + B.ug.left + '/' + B.ug.n + '</small></div>';
+  (B.feed || []).slice(0, B.ug ? 3 : 5).forEach(function(f){ h += '<div class="tvf">' + feedText(f) + '</div>'; });
+  h += '</div></div>';
+  app.innerHTML = h;
+}
+function feedText(f){
+  if(f.k === 'ach' && ACH[f.x]) return ACH[f.x][0] + ' ' + esc(cname(f.cn)) + ' — «' + esc(ACH[f.x][1]) + '»';
+  if(f.k === 'fast') return '⚡ ' + esc(cname(f.cn)) + ' — миссия за ' + f.s + ' с';
+  if(f.k === 'ug') return '📸 ' + esc(cname(f.cn)) + ' — срочная миссия';
+  if(f.k === 'urgent') return '⚡ Новая срочная миссия!';
+  if(f.k === 'start') return '▶ Операция началась!';
+  return '';
+}
+function startStage(){
+  stageOn = true; var s = document.createElement('div'); s.className = 'stage'; document.body.appendChild(s);
+  var top = (B.top || []).slice(0, 3), i = 0;
+  s.innerHTML = '<div class="k">Агент Рождества · итоги · results</div><h1>Лучшие<em>агенты</em></h1><div class="pod">' + [1, 0, 2].filter(function(k){ return top[k]; }).map(function(k){ var x = top[k], hgt = [34, 24, 17][k]; return '<div data-r="' + (k + 1) + '"><div class="e">' + emo(x.cn) + '</div><b>' + esc(cname(x.cn).replace(/\s\S+$/, '')) + '</b><small>' + esc(x.nm) + ' · ★ ' + x.pts + '</small><div class="st" style="height:' + hgt + 'vh;background:' + ['#F5C26B', '#D9D4C8', '#D08A4E'][k] + '">' + (k + 1) + '</div></div>'; }).join('') + '</div>';
+  [3, 2, 1].forEach(function(r, j){ setTimeout(function(){ var d = s.querySelector('[data-r="' + r + '"]'); if(d){ d.classList.add('on'); confetti(r === 1 ? 260 : 120); } }, 1200 + j * 2600); });
+  setTimeout(function(){ achStage(s); }, 15000);
+}
+function achStage(s){
+  var a = B.ach || {}, keys = Object.keys(a).filter(function(k){ return ACH[k]; });
+  s.innerHTML = '<div class="k">Ачивки вечера · badges of the night</div><h1 style="font-size:clamp(36px,4.5vw,90px)">Кто<em>отличился</em></h1><div class="achs">' + keys.slice(0, 12).map(function(k, i){ var x = a[k]; return '<div style="animation-delay:' + (i * .25) + 's"><div class="e">' + ACH[k][0] + '</div><b>' + esc(ACH[k][1]) + '</b><small>' + x.who.map(function(c){ return esc(cname(c).replace(/\s\S+$/, '')); }).join(', ') + (x.n > x.who.length ? ' +' + (x.n - x.who.length) : '') + '</small></div>'; }).join('') + '</div>';
+  setTimeout(function(){ photoStage(s); }, 16000);
+}
+function photoStage(s){
+  var ids = (B.photos || []).slice(), i = 0;
+  if(!ids.length){ return setTimeout(function(){ stageOn = false; s.remove(); startStage(); }, 8000); }
+  function show(){ var id = ids[i % ids.length]; i++;
+    var go = function(){ s.innerHTML = '<div class="k">Фото операции · photos</div><div class="show" style="margin-top:3vh"><img src="' + phCache[id] + '" alt=""></div>'; };
+    if(phCache[id]) go(); else call('agPhotos', [EID, ids.slice(i - 1, i + 11), '', '']).then(function(r){ if(r.ok) r.data.forEach(function(x){ phCache[x.id] = x.p; }); if(phCache[id]) go(); });
+    showT = setTimeout(i >= ids.length * 2 ? function(){ stageOn = false; s.remove(); startStage(); } : show, 3500); }
+  show();
+}
+function boardLoad(){ call('agBoard', [EID]).then(function(r){ if(r.ok){ var was = B && B.st; B = r.data; sync(B); if(was === 'over' && B.st !== 'over'){ stageOn = false; clearTimeout(showT); var st = document.querySelector('.stage'); if(st) st.remove(); } if(!stageOn) screenView(); } }).catch(function(){}); }
+
+/* ---------------- конфетти ---------------- */
+function confetti(n){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var c = $('#conf'), x = c.getContext('2d'), P = [], C = ['#EF4444', '#F5C26B', '#FBF7EE', '#1F7A46']; c.width = innerWidth; c.height = innerHeight;
+  for(var i = 0; i < n; i++) P.push({ x:innerWidth / 2 + (Math.random() - .5) * 80, y:innerHeight * .35, vx:(Math.random() - .5) * 16, vy:-Math.random() * 16 - 4, r:Math.random() * 7 + 4, c:C[i % 4], a:Math.random() * 6, va:(Math.random() - .5) * .3 });
+  var m = 0; (function f(){ x.clearRect(0, 0, c.width, c.height); P.forEach(function(p){ p.x += p.vx; p.y += p.vy; p.vy += .35; p.vx *= .99; p.a += p.va; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore(); }); if(++m < 200) requestAnimationFrame(f); else x.clearRect(0, 0, c.width, c.height); })();
+}
+
+/* ---------------- старт ---------------- */
+document.documentElement.lang = L; paintLang();
+if(MODE === 'screen'){ document.body.classList.add('tv'); $('#langsw').hidden = true; boardLoad(); setInterval(function(){ if(!document.hidden) boardLoad(); }, 3000); setInterval(function(){ var e = $('#tvt'); if(e && B && B.st === 'live') e.textContent = mmss(B.t1 - now()); var u = $('#tvu'); if(u && B && B.ug) u.textContent = mmss(B.ug.until - now()); }, 1000); }
+else if(MODE === 'host'){ $('#langsw').hidden = true; hostLoad(); setInterval(function(){ if(!document.hidden) hostLoad(); }, 5000); setInterval(function(){ var e = $('#hgt'); if(e && H && H.st === 'live') e.textContent = mmss(H.t1 - now()); }, 1000); }
+else { if(S.tok) refresh(); render(); setInterval(function(){ if(!document.hidden){ refresh(); if(tab === 'r') loadBoard(); } }, 8000); setInterval(tick, 1000); document.addEventListener('visibilitychange', function(){ if(!document.hidden) refresh(); }); }
+})();
+</script>
+</body>
+</html>
