@@ -162,12 +162,13 @@ body.tv{overflow:hidden}body.tv main{max-width:none;padding:0}body.tv .langsw,bo
 .tvt b{display:block;font-size:clamp(36px,4.6vw,96px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1.05}
 .tvu{background:var(--red);border-radius:22px;padding:1.4vh 1.4vw;margin-top:1.2vh}.tvu small{font-size:clamp(11px,.9vw,16px);font-weight:900;letter-spacing:.14em}.tvu p{font-weight:900;font-size:clamp(16px,1.5vw,28px);line-height:1.2;margin-top:6px}.tvu b{display:block;font-size:clamp(24px,2.4vw,48px);font-weight:900;margin-top:4px;font-variant-numeric:tabular-nums}
 .tvs{min-width:0}
-.wall{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1vw;margin-top:1.2vh}
-.pol{background:var(--fg);padding:.45vw .45vw 1.4vw;border-radius:6px;box-shadow:0 10px 24px rgba(0,0,0,.45);transform:rotate(var(--r));transition:transform .6s}
-.pol img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:3px;background:var(--card)}
-.pol.new{animation:pnew .9s cubic-bezier(.2,.8,.2,1)}
-@keyframes pnew{from{transform:scale(2.2) rotate(10deg);opacity:0;box-shadow:0 0 0 6px var(--gold)}to{transform:rotate(var(--r));opacity:1}}
-.wempty{grid-column:1/-1;border:2px dashed var(--line);border-radius:18px;padding:4vh 1vw;text-align:center;font-weight:800;font-size:clamp(14px,1.2vw,22px);color:var(--mu)}.wempty small{font-weight:700;font-size:.8em}
+.tvs{display:flex;flex-direction:column;height:100%}
+.flow{position:relative;flex:1;min-height:0;overflow:hidden;margin-top:1.4vh;border-radius:22px;background:rgba(251,247,238,.04)}
+.flow .k{position:absolute;left:1vw;top:1.4vh;z-index:2}
+.fpol{position:absolute;top:0;width:46%;background:var(--fg);padding:.45vw .45vw 0;border-radius:6px;box-shadow:0 14px 30px rgba(0,0,0,.5);will-change:transform}
+.fpol img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:3px}
+.fpol span{display:block;padding:.5vw .2vw .6vw;font-weight:900;font-size:clamp(10px,.8vw,16px);color:var(--bg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.wempty{position:absolute;left:1vw;right:1vw;top:40%;border:2px dashed var(--line);border-radius:18px;padding:4vh 1vw;text-align:center;font-weight:800;font-size:clamp(14px,1.2vw,22px);color:var(--mu)}.wempty small{font-weight:700;font-size:.8em}
 .tvu2{display:flex;justify-content:space-between;align-items:baseline}
 .tvf{background:rgba(251,247,238,.07);border-radius:16px;padding:1.2vh 1vw;margin-top:1.2vh;font-weight:700;font-size:clamp(13px,1.3vw,26px);line-height:1.3}
 .stage{position:fixed;inset:44px 0 0 0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(1200px 800px at 50% 30%,#1b4630,var(--bg2) 75%)}
@@ -228,6 +229,24 @@ function call(fn, args){ return fetch(API, { method:'POST', body:JSON.stringify(
 function callW(fn, args, n){ n = n == null ? 3 : n;
   return call(fn, args).then(function(r){ if(!r.ok && n > 0 && /Lock timeout|timed out|Service|try again/i.test(r.error || '')) return wait(800 + Math.random() * 1700).then(function(){ return callW(fn, args, n - 1); }); return r; },
     function(e){ if(n > 0) return wait(1000 + Math.random() * 2000).then(function(){ return callW(fn, args, n - 1); }); throw e; }); }
+// Архив фото: собираем ZIP прямо на телефоне и открываем «Поделиться» (куда отправить), иначе скачиваем
+function zipPhotos(ids, getAll, name, btn){
+  if(!ids.length) return; var old = btn ? btn.textContent : '';
+  var set = function(t){ if(btn) btn.textContent = t; };
+  var lib = window.JSZip ? Promise.resolve() : new Promise(function(ok, no){ var sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  var got = [], i = 0;
+  function next(){ if(i >= ids.length) return Promise.resolve(); var part = ids.slice(i, i + 12); i += 12; set('⏳ ' + Math.min(i, ids.length) + ' / ' + ids.length);
+    return getAll(part).then(function(r){ if(r.ok) got = got.concat(r.data); return next(); }); }
+  return lib.then(next).then(function(){
+    var z = new JSZip(), cnt = {};
+    got.forEach(function(x){ var nm = (x.cn != null ? (NAMES[x.cn % NAMES.length] || NAMES[0])[1] : 'photo').replace(/[^A-Za-z0-9]+/g, '-'); cnt[nm] = (cnt[nm] || 0) + 1; z.file(nm + (cnt[nm] > 1 ? '-' + cnt[nm] : '') + '.jpg', x.p.split(',')[1], { base64:true }); });
+    set('⏳ архив…'); return z.generateAsync({ type:'blob' });
+  }).then(function(blob){
+    var file = new File([blob], name, { type:'application/zip' });
+    if(navigator.canShare && navigator.canShare({ files:[file] })) return navigator.share({ files:[file], title:name }).catch(function(){});
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  }).catch(function(){ toast('Не получилось собрать архив'); }).then(function(){ set(old); });
+}
 function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
 function store(o){ try{ if(o) localStorage.setItem(KEY, JSON.stringify(o)); else localStorage.removeItem(KEY); }catch(e){} }
 function load(){ try{ return JSON.parse(localStorage.getItem(KEY) || 'null'); }catch(e){ return null; } }
@@ -308,8 +327,8 @@ var ACH = {
 };
 var LVL = [['Эльф','Elf'],['Агент','Agent'],['Старший агент','Senior Agent'],['Санта-агент','Santa Agent']];
 var T = {
- ru:{chooseL:'Выбери язык',start:'Агент<em>Рождества</em>',intro:'Ты — тайный агент Рождества. Ответь на вопросы досье, получи кодовое имя и выполняй миссии: знакомься, находи агентов, делай фото.',name:'Как тебя зовут?',namePh:'Твоё имя',next:'Дальше →',step:'Досье агента · шаг {i} из 3',stepP:'Отметь всё, что про тебя. По этим фактам тебя будут искать другие агенты. Можно ничего не отмечать.',getName:'Получить кодовое имя ✦',yourName:'Твоё кодовое имя',yourCode:'Твой код',codeTip:'Скажи этот код агенту, который тебя нашёл. Твои миссии подтверждаются кодами других агентов.',lobbyH:'Жди сигнала',lobbyP:'Операция начнётся, когда ведущий даст старт. Держи телефон рядом.',toGame:'Ясно, агент ✓',myCode:'Мой код',end:'До конца операции',mission:'Миссия',tF:'Найди',tM:'Познакомься',tP:'Фото',enterCode:'Найди агента и спроси его код',codePh:'Код',addPhoto:'📷 Сделать фото',retake:'Переснять',skip:'Пропуск · {n}',done:'Выполнено ✓',fast:'×2 звезды, если успеешь быстрее 1 минуты',expire:'Не успел — придёт новая миссия',urgent:'⚡ Срочно · всем агентам',urgentBtn:'📷 Сфоткать · +{p} ★',left:'осталось мест: {n}',next1:'Дальше: после этой миссии сразу придёт следующая.',tabM:'Миссия',tabA:'Ачивки',tabR:'Рейтинг',achH:'Мои ачивки',rankH:'Рейтинг агентов',you:'это ты',overH:'Операция<em>завершена</em>',place:'{n} место',of:'из {t}',stats:'★ {p} · миссий: {n} · знакомств: {m}',myPhotos:'📸 Мои фото',prize:'🎁 Подойди к организатору за призом!',thanks:'Спасибо, агент! Смотри итоги на большом экране.',gotPts:'+{p} ★',newAch:'Новая ачивка',e_need_code:'Введи код агента (3 цифры)',e_bad_code:'Такого кода нет. Проверь цифры',e_own_code:'Это твой собственный код 🙂',e_wrong_agent:'У этого агента нет такого факта в досье. Найди другого',e_already_met:'С этим агентом ты уже знакомился. Найди нового',e_need_photo:'Нужно фото',e_bad_photo:'Не получилось открыть фото',e_no_skips:'Пропуски закончились',e_game_over:'Операция уже завершена',e_not_started:'Операция ещё не началась',e_urgent_full:'Места в срочной миссии закончились',e_urgent_over:'Срочная миссия закончилась',e_net:'Нет связи. Попробуй ещё раз',e_need_name:'Напиши своё имя',stars:'Звёзды',placeN:'#{n} место',codeLbl:'Код агента',e_urgent_done:'Ты уже выполнил эту срочную миссию',e_old_mission:'Миссия уже сменилась',e_full:'Мест в игре больше нет',e_not_live:'Операция сейчас не идёт',e_no_event:'Игра не найдена',expired:'Время вышло — вот новая миссия',waitWave:'Операция идёт',lvl:'Уровень: {l}',codeHint:'Знакомься: спроси код у агента и введи его здесь',pAchs:'{n} ачивок'},
- en:{chooseL:'Choose your language',start:'Christmas<em>Agent</em>',intro:'You are a secret Christmas agent. Fill in your file, get a code name and complete missions: meet people, find agents, take photos.',name:'What’s your name?',namePh:'Your name',next:'Next →',step:'Agent file · step {i} of 3',stepP:'Tick everything that’s true about you. Other agents will look for you by these facts. You can skip them.',getName:'Get my code name ✦',yourName:'Your code name',yourCode:'Your code',codeTip:'Tell this code to the agent who found you. Your missions are confirmed with other agents’ codes.',lobbyH:'Wait for the signal',lobbyP:'The operation starts when the host gives the signal. Keep your phone close.',toGame:'Got it, agent ✓',myCode:'My code',end:'Operation ends in',mission:'Mission',tF:'Find',tM:'Meet',tP:'Photo',enterCode:'Find the agent and ask for their code',codePh:'Code',addPhoto:'📷 Take a photo',retake:'Retake',skip:'Skip · {n}',done:'Done ✓',fast:'×2 stars if you finish in under 1 minute',expire:'Out of time — a new mission arrives',urgent:'⚡ Urgent · all agents',urgentBtn:'📷 Take photo · +{p} ★',left:'spots left: {n}',next1:'Next: as soon as you finish, a new mission arrives.',tabM:'Mission',tabA:'Badges',tabR:'Ranking',achH:'My badges',rankH:'Agent ranking',you:'you',overH:'Operation<em>complete</em>',place:'#{n}',of:'of {t}',stats:'★ {p} · missions: {n} · people met: {m}',myPhotos:'📸 My photos',prize:'🎁 Go to the organizer for your prize!',thanks:'Thank you, agent! Watch the results on the big screen.',gotPts:'+{p} ★',newAch:'New badge',e_need_code:'Enter the agent’s code (3 digits)',e_bad_code:'No such code. Check the digits',e_own_code:'That’s your own code 🙂',e_wrong_agent:'This agent doesn’t have that fact. Find another one',e_already_met:'You already met this agent. Find someone new',e_need_photo:'A photo is required',e_bad_photo:'Couldn’t open the photo',e_no_skips:'No skips left',e_game_over:'The operation is over',e_not_started:'The operation hasn’t started yet',e_urgent_full:'No spots left in the urgent mission',e_urgent_over:'The urgent mission is over',e_net:'No connection. Try again',e_need_name:'Write your name',stars:'Stars',placeN:'#{n} place',codeLbl:'Agent code',e_urgent_done:'You already did this urgent mission',e_old_mission:'Your mission has changed',e_full:'The game is full',e_not_live:'The operation is not running',e_no_event:'Game not found',expired:'Time’s up — here is a new mission',waitWave:'Operation in progress',lvl:'Level: {l}',codeHint:'Meet people: ask an agent for their code and enter it here',pAchs:'{n} badges'}
+ ru:{chooseL:'Выбери язык',start:'Агент<em>Рождества</em>',intro:'Ты — тайный агент Рождества. Ответь на вопросы досье, получи кодовое имя и выполняй миссии: знакомься, находи агентов, делай фото.',name:'Как тебя зовут?',namePh:'Твоё имя',next:'Дальше →',step:'Досье агента · шаг {i} из 3',stepP:'Отметь всё, что про тебя. По этим фактам тебя будут искать другие агенты. Можно ничего не отмечать.',getName:'Получить кодовое имя ✦',yourName:'Твоё кодовое имя',yourCode:'Твой код',codeTip:'Скажи этот код агенту, который тебя нашёл. Твои миссии подтверждаются кодами других агентов.',lobbyH:'Жди сигнала',lobbyP:'Операция начнётся, когда ведущий даст старт. Держи телефон рядом.',toGame:'Ясно, агент ✓',myCode:'Мой код',end:'До конца операции',mission:'Миссия',tF:'Найди',tM:'Познакомься',tP:'Фото',enterCode:'Найди агента и спроси его код',codePh:'Код',addPhoto:'📷 Сделать фото',retake:'Переснять',skip:'Пропуск · {n}',done:'Выполнено ✓',fast:'×2 звезды, если успеешь быстрее 1 минуты',expire:'Не успел — придёт новая миссия',urgent:'⚡ Срочно · всем агентам',urgentBtn:'📷 Сфоткать · +{p} ★',left:'осталось мест: {n}',next1:'Дальше: после этой миссии сразу придёт следующая.',tabM:'Миссия',tabA:'Ачивки',tabR:'Рейтинг',achH:'Мои ачивки',rankH:'Рейтинг агентов',you:'это ты',overH:'Операция<em>завершена</em>',place:'{n} место',of:'из {t}',stats:'★ {p} · миссий: {n} · знакомств: {m}',myPhotos:'📸 Мои фото',prize:'🎁 Подойди к организатору за призом!',thanks:'Спасибо, агент! Смотри итоги на большом экране.',gotPts:'+{p} ★',newAch:'Новая ачивка',e_need_code:'Введи код агента (3 цифры)',e_bad_code:'Такого кода нет. Проверь цифры',e_own_code:'Это твой собственный код 🙂',e_wrong_agent:'У этого агента нет такого факта в досье. Найди другого',e_already_met:'С этим агентом ты уже знакомился. Найди нового',e_need_photo:'Нужно фото',e_bad_photo:'Не получилось открыть фото',e_no_skips:'Пропуски закончились',e_game_over:'Операция уже завершена',e_not_started:'Операция ещё не началась',e_urgent_full:'Места в срочной миссии закончились',e_urgent_over:'Срочная миссия закончилась',e_net:'Нет связи. Попробуй ещё раз',e_need_name:'Напиши своё имя',stars:'Звёзды',zipMe:'⬇ Скачать мои фото',placeN:'#{n} место',codeLbl:'Код агента',e_urgent_done:'Ты уже выполнил эту срочную миссию',e_old_mission:'Миссия уже сменилась',e_full:'Мест в игре больше нет',e_not_live:'Операция сейчас не идёт',e_no_event:'Игра не найдена',expired:'Время вышло — вот новая миссия',waitWave:'Операция идёт',lvl:'Уровень: {l}',codeHint:'Знакомься: спроси код у агента и введи его здесь',pAchs:'{n} ачивок'},
+ en:{chooseL:'Choose your language',start:'Christmas<em>Agent</em>',intro:'You are a secret Christmas agent. Fill in your file, get a code name and complete missions: meet people, find agents, take photos.',name:'What’s your name?',namePh:'Your name',next:'Next →',step:'Agent file · step {i} of 3',stepP:'Tick everything that’s true about you. Other agents will look for you by these facts. You can skip them.',getName:'Get my code name ✦',yourName:'Your code name',yourCode:'Your code',codeTip:'Tell this code to the agent who found you. Your missions are confirmed with other agents’ codes.',lobbyH:'Wait for the signal',lobbyP:'The operation starts when the host gives the signal. Keep your phone close.',toGame:'Got it, agent ✓',myCode:'My code',end:'Operation ends in',mission:'Mission',tF:'Find',tM:'Meet',tP:'Photo',enterCode:'Find the agent and ask for their code',codePh:'Code',addPhoto:'📷 Take a photo',retake:'Retake',skip:'Skip · {n}',done:'Done ✓',fast:'×2 stars if you finish in under 1 minute',expire:'Out of time — a new mission arrives',urgent:'⚡ Urgent · all agents',urgentBtn:'📷 Take photo · +{p} ★',left:'spots left: {n}',next1:'Next: as soon as you finish, a new mission arrives.',tabM:'Mission',tabA:'Badges',tabR:'Ranking',achH:'My badges',rankH:'Agent ranking',you:'you',overH:'Operation<em>complete</em>',place:'#{n}',of:'of {t}',stats:'★ {p} · missions: {n} · people met: {m}',myPhotos:'📸 My photos',prize:'🎁 Go to the organizer for your prize!',thanks:'Thank you, agent! Watch the results on the big screen.',gotPts:'+{p} ★',newAch:'New badge',e_need_code:'Enter the agent’s code (3 digits)',e_bad_code:'No such code. Check the digits',e_own_code:'That’s your own code 🙂',e_wrong_agent:'This agent doesn’t have that fact. Find another one',e_already_met:'You already met this agent. Find someone new',e_need_photo:'A photo is required',e_bad_photo:'Couldn’t open the photo',e_no_skips:'No skips left',e_game_over:'The operation is over',e_not_started:'The operation hasn’t started yet',e_urgent_full:'No spots left in the urgent mission',e_urgent_over:'The urgent mission is over',e_net:'No connection. Try again',e_need_name:'Write your name',stars:'Stars',zipMe:'⬇ Download my photos',placeN:'#{n} place',codeLbl:'Agent code',e_urgent_done:'You already did this urgent mission',e_old_mission:'Your mission has changed',e_full:'The game is full',e_not_live:'The operation is not running',e_no_event:'Game not found',expired:'Time’s up — here is a new mission',waitWave:'Operation in progress',lvl:'Level: {l}',codeHint:'Meet people: ask an agent for their code and enter it here',pAchs:'{n} badges'}
 };
 var S = load() || {}, L = MODE !== 'play' ? 'ru' : S.lang || ((navigator.language || 'ru').slice(0, 2) === 'ru' ? 'ru' : 'en');
 function t(k, v){ var s = (T[L] && T[L][k]) || T.ru[k] || k; if(v) Object.keys(v).forEach(function(x){ s = s.split('{' + x + '}').join(v[x]); }); return s; }
@@ -417,6 +436,7 @@ function renderOver(){
   h += '<div class="mini">' + (ME.ach || []).map(function(k){ return ACH[k] ? '<span title="' + esc(ACH[k][1 + li()]) + '">' + ACH[k][0] + '</span>' : ''; }).join('') + '</div>';
   h += '<div class="big" style="text-align:center;margin-top:18px;' + (p > 3 ? 'background:var(--card);box-shadow:none' : '') + '">' + esc(p <= 3 ? t('prize') : t('thanks')) + '</div>';
   if(ME.photos && ME.photos.length){ h += '<h2 style="font-size:22px;margin-top:22px">' + esc(t('myPhotos')) + '</h2><div class="phs">' + ME.photos.map(function(id){ return '<img data-ph="' + id + '" ' + (myPh[id] ? 'src="' + myPh[id] + '"' : '') + ' alt="">'; }).join('') + '</div>';
+    h += '<button class="big ghost" type="button" data-a="zipme">' + esc(t('zipMe')) + '</button>';
     var need = ME.photos.filter(function(id){ return !myPh[id]; }); if(need.length) call('agPhotos', [EID, need, S.tok, '']).then(function(r){ if(r.ok){ r.data.forEach(function(x){ myPh[x.id] = x.p; }); render(); } }); }
   app.innerHTML = h;
 }
@@ -439,6 +459,7 @@ app.addEventListener('click', function(e){
       if(!r.ok){ err = errText(r.error); render(); return; }
       S = { tok:r.data.tok, lang:L, reveal:1 }; store(S); ME = r.data.me; G = r.data.game; sync(G); render(); scrollTo(0, 0); confetti(90);
     }).catch(function(){ busy = false; err = t('e_net'); render(); }); return; }
+  if(a === 'zipme'){ zipPhotos(ME.photos || [], function(part){ return call('agPhotos', [EID, part, S.tok, '']); }, 'My-agent-photos.zip', b); return; }
   if(a === 'revealOk'){ S.reveal = 0; store(S); render(); return; }
   if(a === 'photo'){ photoFor = 'm'; $('#file').click(); return; }
   if(a === 'ug'){ photoFor = 'urgent'; $('#file').click(); return; }
@@ -504,11 +525,12 @@ function hostView(){
         '<button class="big" type="button" data-h="urgent">⚡ Запустить · +' + hug.pts + ' ★</button>';
     h += sec('⚡ Срочная миссия', run ? '<span class="pill l">идёт</span>' : '', ub);
   }
-  if(st === 'over') h += '<div class="note">Операция завершена. На экране сейчас пьедестал, ачивки вечера и фото.</div>';
+  if(st === 'over') h += '<div class="note">Операция завершена. На экране сейчас пьедестал, ачивки вечера и фото. Все фото можно скачать архивом в блоке «Фото» ниже.</div>';
   var w = H.photos.filter(function(p){ return p.st === 'wait'; }).length;
   var pb = '<div class="lbl">Показывать на экране</div>' + seg('data-auto', [[0,'После проверки'],[1,'Сразу']], H.auto ? 1 : 0) +
     '<p class="sub2">' + (H.auto ? 'Фото сразу вылетают на экран. Неподходящее — «скрыть».' : 'На экран попадают одобренные. Скрой неподходящие и нажми «Одобрить все».') + '</p>' +
     (w ? '<button class="big g" type="button" data-h="photosOk">Одобрить все новые · ' + w + '</button>' : '') +
+    (H.photos.length ? '<button class="big ghost2" type="button" data-h="zip">⬇ Скачать все фото · ' + H.photos.filter(function(p){ return p.st !== 'no'; }).length + '</button>' : '') +
     (H.photos.length ? '<div class="hp">' + H.photos.slice().reverse().slice(0, 60).map(function(p){ var lab = p.st === 'ok' ? '✓ на экране' : p.st === 'no' ? 'скрыто' : 'новое'; return '<div class="' + p.st + '"><img data-hph="' + p.id + '" ' + (hph[p.id] ? 'src="' + hph[p.id] + '"' : '') + ' alt=""><span class="ps">' + lab + '</span><button type="button" data-hp="' + p.id + '" data-st="' + (p.st === 'no' ? 'ok' : 'no') + '">' + (p.st === 'no' ? 'Вернуть' : 'Скрыть') + '</button></div>'; }).join('') + '</div>' : '<p class="sub2">Фото пока нет.</p>');
   h += sec('📸 Фото', '<span class="cnt">' + H.photos.length + '</span>', pb);
   h += sec('🏆 Участники и рейтинг', '<span class="cnt">' + H.agents.length + '</span>', H.agents.length ? H.agents.map(function(x, i){ var del = hconf === 'kick:' + x.id; return '<div class="hr hr4"><b class="n">' + (i + 1) + '</b><div><b>' + esc(cname(x.cn)) + '</b><small>' + esc(x.nm) + ' · код ' + esc(x.code) + ' · миссий ' + x.n + ' · ★ ' + x.pts + '</small></div><button type="button" class="kx' + (del ? ' on' : '') + '" data-kick="' + x.id + '">' + (del ? 'Удалить?' : '✕') + '</button></div>'; }).join('') + '<p class="sub2">✕ — удалить агента со всеми его фото и отметками. Нажми второй раз для подтверждения.</p>' : '<p class="sub2">Пока никто не вошёл. QR на экране — teensparty.fun/xmas26/agent</p>');
@@ -535,6 +557,7 @@ if(MODE === 'host') app.addEventListener('click', function(e){
   if(a === 'urgent') return hostAct('urgent', hug);
   if(a === 'urgentStop') return hostAct('urgentStop');
   if(a === 'photosOk') return hostAct('photosOk');
+  if(a === 'zip') return zipPhotos(H.photos.filter(function(p){ return p.st !== 'no'; }).map(function(p){ return p.id; }), function(part){ return call('agPhotos', [EID, part, '', TOK]); }, 'Agent-Christmas-photos.zip', b);
   if(a === 'reset'){ hconf = 'reset'; return hostView(); }
   if(a === 'resetGo') return hostAct('reset');
 });
@@ -547,7 +570,7 @@ function screenView(){
   if(!B){ app.innerHTML = ''; return; }
   if(B.st === 'over'){ if(!stageOn) startStage(); return; }
   stageOn = false; var st = document.querySelector('.stage'); if(st) st.remove();
-  if(!$('#tvw')) app.innerHTML = '<div class="tvw" id="tvw"><div class="tvl"><div class="k">TEENS PARTY · CHRISTMAS</div><h1>Агент<em>Рождества</em></h1><div class="qr">' + qrImg() + '</div><div class="go">ИГРАЙ · PLAY</div><div class="hint2">teensparty.fun/xmas26/agent</div></div><div><div class="k">Рейтинг агентов · Agent ranking</div><div id="tvRank"></div><div id="tvFeed"></div></div><div class="tvs"><div id="tvSide"></div><div class="k" style="margin-top:2vh">Фото операции · Photos</div><div class="wall" id="wall"></div></div></div>';
+  if(!$('#tvw')) app.innerHTML = '<div class="tvw" id="tvw"><div class="tvl"><div class="k">TEENS PARTY · CHRISTMAS</div><h1>Агент<em>Рождества</em></h1><div class="qr">' + qrImg() + '</div><div class="go">ИГРАЙ · PLAY</div><div class="hint2">teensparty.fun/xmas26/agent</div></div><div><div class="k">Рейтинг агентов · Agent ranking</div><div id="tvRank"></div><div id="tvFeed"></div></div><div class="tvs"><div id="tvSide"></div><div class="flow" id="wall"><div class="k">Фото операции · Photos</div></div></div></div>';
   var r = '';
   if(B.top && B.top.length) r = B.top.slice(0, 5).map(function(x, i){ return '<div class="tvr' + (i === 0 ? ' f' : '') + '"><div class="n">' + (i + 1) + '</div><div>' + esc(cname(x.cn)) + '<small>' + esc(cname(x.cn, true).split(' / ')[1]) + ' · ' + x.a + ' 🏅</small></div><div>★ ' + x.pts + '</div></div>'; }).join('');
   else r = '<div class="tvr"><div class="n">🎄</div><div>Сканируй QR и заполни досье<small>Scan the QR and fill in your file</small></div><div></div></div>';
@@ -576,14 +599,20 @@ function rosterView(){
   if(g.children.length > all.length){ g.innerHTML = ''; RSEEN = {}; all.forEach(function(x){ RSEEN[x.cn + ':' + x.nm] = 1; var d = document.createElement('div'); d.className = 'rt'; d.innerHTML = '<div class="e">' + emo(x.cn) + '</div><b>' + esc(cname(x.cn).replace(/\s\S+$/, '')) + '</b><small>' + esc(x.nm) + '</small>'; g.appendChild(d); }); }
 }
 function setHtml(sel, h){ var e = $(sel); if(e && e.innerHTML !== h) e.innerHTML = h; }
-function paintWall(){
-  var w = $('#wall'); if(!w) return;
-  if(!WALL.length){ w.innerHTML = '<div class="wempty">📸 Фото с миссий появятся здесь<br><small>Mission photos will appear here</small></div>'; return; }
-  w.innerHTML = WALL.slice(0, 9).map(function(id, i){ return '<div class="pol" style="--r:' + ([-3, 2, -1.5, 3, -2.5, 1.5, -1, 2.5, -2][i]) + 'deg"><img src="' + (phCache[id] || '') + '" alt=""></div>'; }).join('');
-}
+var PCN = {}, FI = 0, LANE = 0, FLOWT = null;
+function paintWall(){ var w = $('#wall'); if(!w) return; var e = w.querySelector('.wempty');
+  if(!WALL.length && !e){ w.insertAdjacentHTML('beforeend', '<div class="wempty">📸 Фото с миссий появятся здесь<br><small>Mission photos will appear here</small></div>'); }
+  if(WALL.length && e) e.remove(); if(WALL.length) flowStart(); }
+function flowOne(id){ var box = $('#wall'), p = phCache[id]; if(!box || !p || document.hidden) return;
+  var e = document.createElement('div'); e.className = 'fpol'; e.innerHTML = '<img src="' + p + '" alt="">' + (PCN[id] != null ? '<span>' + esc(cname(PCN[id])) + '</span>' : '');
+  e.style.left = (LANE++ % 2 ? 50 : 4) + '%'; box.appendChild(e);
+  var hh = box.clientHeight, dur = 13000 + Math.random() * 3000, r0 = Math.random() * 16 - 8, r1 = Math.random() * 16 - 8;
+  e.animate([{ transform:'translateY(' + hh + 'px) rotate(' + r0 + 'deg)' }, { transform:'translateY(-' + (e.offsetHeight + 40) + 'px) rotate(' + r1 + 'deg)' }], { duration:dur, easing:'linear', fill:'forwards' });
+  setTimeout(function(){ e.remove(); }, dur + 100); }
+function flowStart(){ if(FLOWT) return; FLOWT = setInterval(function(){ if(!WALL.length || stageOn) return; flowOne(WALL[FI++ % WALL.length]); }, 3400); }
 function addWall(id, fresh){
-  if(WALL.indexOf(id) >= 0) return; WALL.unshift(id); WALL = WALL.slice(0, 12); paintWall();
-  if(fresh){ var f = document.querySelector('#wall .pol'); if(f) f.classList.add('new'); }
+  if(WALL.indexOf(id) >= 0) return; WALL.unshift(id); WALL = WALL.slice(0, 30); paintWall();
+  if(fresh) flowOne(id);
 }
 function feedText(f){
   if(f.k === 'ach' && ACH[f.x]) return ACH[f.x][0] + ' ' + esc(cname(f.cn)) + ' — «' + esc(ACH[f.x][1]) + '»';
@@ -630,9 +659,9 @@ function photoStage(s){
 }
 var KNOWN = null, HQ = [], hBusy = false;
 function heroCheck(ids){
-  ids = ids || []; if(!KNOWN){ KNOWN = {}; ids.forEach(function(id){ KNOWN[id] = 1; }); if(ids.length) call('agPhotos', [EID, ids.slice(-12), '', '']).then(function(r){ if(!r.ok) return; r.data.forEach(function(x){ phCache[x.id] = x.p; }); ids.slice(-12).forEach(function(id){ if(phCache[id]) addWall(id); }); }); return; }
+  ids = ids || []; if(!KNOWN){ KNOWN = {}; ids.forEach(function(id){ KNOWN[id] = 1; }); if(ids.length) call('agPhotos', [EID, ids.slice(-30), '', '']).then(function(r){ if(!r.ok) return; r.data.forEach(function(x){ phCache[x.id] = x.p; PCN[x.id] = x.cn; }); ids.slice(-30).forEach(function(id){ if(phCache[id]) addWall(id); }); }); return; }
   var add = ids.filter(function(id){ return !KNOWN[id]; }); if(!add.length) return; add.forEach(function(id){ KNOWN[id] = 1; });
-  call('agPhotos', [EID, add, '', '']).then(function(r){ if(!r.ok) return; r.data.forEach(function(x){ phCache[x.id] = x.p; HQ.push(x); }); heroNext(); });
+  call('agPhotos', [EID, add, '', '']).then(function(r){ if(!r.ok) return; r.data.forEach(function(x){ phCache[x.id] = x.p; PCN[x.id] = x.cn; HQ.push(x); }); heroNext(); });
 }
 function heroLabel(k){ if(/^U:/.test(k)) return (URG[k.slice(2)] || ['Срочная миссия'])[0]; return (PHOTO[k] || ['Фото-миссия'])[0]; }
 function heroNext(){

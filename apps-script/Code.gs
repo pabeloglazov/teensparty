@@ -1632,7 +1632,7 @@ function agBoard(eid) {
     READS_ONCE_ = true; const all = agAll_(eid);
     const top = all.slice().sort((a, b) => (+b.pts || 0) - (+a.pts || 0) || (+a.ft || 9e15) - (+b.ft || 9e15));
     const o = Object.assign(agGameOut_(g, now), { show: !!g.show && g.st !== 'over', all: g.show && g.st !== 'over' ? all.slice().sort((a, b) => (+a.ts || 0) - (+b.ts || 0)).map(x => ({ cn: +x.ni, nm: String(x.name || '') })) : undefined, agents: all.length, missions: all.reduce((s, x) => s + (+x.n || 0), 0), top: top.slice(0, g.st === 'over' ? 10 : 8).map(agPub_) });
-    if (g.st === 'live') o.recent = agPhotoMeta_(eid).filter(x => x.status === 'ok').map(x => x.id).slice(-12);
+    if (g.st === 'live') o.recent = agPhotoMeta_(eid).filter(x => x.status === 'ok').map(x => x.id).slice(-30);
     if (g.ug && g.st === 'live' && now < +g.ug.until) o.ug = { id: g.ug.id, k: g.ug.k, pts: +g.ug.pts, until: +g.ug.until, n: +g.ug.n, left: +g.ug.n - (g.ug.c || []).length };
     if (g.st === 'over') {
       const ach = {}; AG_ACH_.forEach(k => { const w = top.filter(x => agCsv_(x.ach).indexOf(k) >= 0); if (w.length) ach[k] = { n: w.length, who: w.slice(0, 3).map(x => +x.ni) }; });
