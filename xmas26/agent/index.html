@@ -142,11 +142,12 @@ p.l{font-size:15px;line-height:1.45;color:var(--mu);margin-top:10px}
 .hr{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.hr:first-of-type{border-top:0}
 .hr4{grid-template-columns:28px 1fr auto}.kx{border:2px solid var(--line);background:transparent;border-radius:10px;min-width:40px;height:36px;padding:0 10px;font-weight:900;font-size:13px;color:var(--mu)}.kx.on{background:var(--red);border-color:var(--red);color:#fff}
 .big.ghost2{background:transparent;border:2px solid var(--fg);box-shadow:none}
-.roster{position:fixed;inset:44px 0 0 0;z-index:14;padding:3vh 3vw;background:radial-gradient(1200px 800px at 50% 20%,#1b4630,var(--bg2) 75%);display:flex;flex-direction:column}
-.roster .rh{display:flex;justify-content:space-between;align-items:center;gap:2vw}
-.roster h1{font-size:clamp(36px,4.4vw,96px)}.roster .rc{font-weight:900;font-size:clamp(40px,5vw,110px);color:var(--gold);line-height:1}.roster .rc small{display:block;font-size:clamp(12px,1vw,20px);letter-spacing:.14em;color:var(--mu);text-align:right}
+.roster{position:fixed;inset:44px 0 0 0;z-index:14;padding:4vh 3vw;background:radial-gradient(1200px 800px at 50% 20%,#1b4630,var(--bg2) 75%);display:grid;grid-template-columns:min(30vw,56vh) minmax(0,1fr);gap:3vw}
+.roster .rr{display:flex;flex-direction:column;min-width:0;min-height:0}
+.roster .rh{display:flex;justify-content:space-between;align-items:baseline;gap:2vw}
+.roster h1{font-size:clamp(36px,4.4vw,96px)}.roster .rc{font-weight:900;font-size:clamp(32px,3.4vw,72px);color:var(--gold);line-height:1}.roster .rc small{display:block;font-size:clamp(12px,1vw,20px);letter-spacing:.14em;color:var(--mu);text-align:right}
 .roster .rq{background:#fff;border-radius:16px;padding:8px;width:min(9vw,16vh)}.roster .rq img{width:100%!important;height:auto!important;display:block;image-rendering:pixelated}
-.rgrid{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tw,150px),1fr));gap:1vw;align-content:start;margin-top:3vh;overflow:hidden}
+.rgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tw,150px),1fr));gap:1vw;align-content:start;margin-top:2vh;overflow:hidden}
 .rt{background:rgba(251,247,238,.08);border:1px solid var(--line);border-radius:20px;padding:1.4vh .6vw;text-align:center}
 .rt .e{font-size:calc(var(--tw,150px)*.36);line-height:1.1}.rt b{display:block;font-weight:900;font-size:calc(var(--tw,150px)*.11);line-height:1.15;margin-top:.6vh}.rt small{display:block;font-weight:700;font-size:calc(var(--tw,150px)*.09);color:var(--mu);margin-top:.3vh}
 .rt.new{animation:rtin .8s cubic-bezier(.2,.8,.2,1)}@keyframes rtin{from{transform:scale(.2) rotate(-12deg);opacity:0}60%{transform:scale(1.12)}to{transform:none;opacity:1}}
@@ -518,8 +519,7 @@ function hostView(){
   var stl = { lobby:['ЖДЁМ СТАРТА','w'], live:['ИДЁТ','l'], over:['ЗАВЕРШЕНА','o'] }[st] || ['', ''];
   var h = '<div class="hh"><div><div class="k">Пульт ведущего</div><div class="ht">Агент <em>Рождества</em></div></div><span class="pill ' + stl[1] + '">' + stl[0] + '</span></div>';
   h += '<div class="tiles"><div><small>Агентов</small><b>' + H.agents.length + '</b></div><div><small>Миссий</small><b>' + mis + '</b></div><div><small>' + (st === 'live' ? 'До конца' : 'Время') + '</small><b id="hgt">' + (st === 'live' ? mmss(H.t1 - now()) : st === 'over' ? '0:00' : hmin + ':00') + '</b></div></div>';
-  if(st !== 'over') h += sec('🖥 Экран', H.show ? '<span class="pill l">агенты на экране</span>' : '', '<div class="lbl">Представить агентов</div><p class="sub2">На проекторе крупно появляются все агенты квадратиками — по мере входа. Когда все собрались, скрой и начинай игру (при старте скроется само).</p><button class="big' + (H.show ? ' ghost2' : '') + '" type="button" data-h="' + (H.show ? 'hideAll' : 'showAll') + '">' + (H.show ? 'Скрыть агентов' : '👥 Показать агентов на экране') + '</button>' +
-    '<div class="lbl">QR-код</div>' + seg('data-qr', [[1,'Показывать QR'],[0,'Скрыть · больше фото']], H.noqr ? 0 : 1) + '<p class="sub2">' + (H.noqr ? 'QR скрыт: слева таймер и срочные задания, рядом рейтинг, справа большое поле с фото.' : 'QR слева — чтобы опоздавшие могли войти.') + '</p>');
+  if(st !== 'over') h += sec('🖥 Экран', '<span class="pill ' + (H.show ? 'l' : '') + '">' + (H.show ? 'QR и агенты' : 'игровой экран') + '</span>', '<p class="sub2">' + (H.show ? 'Сейчас на проекторе: слева крупный QR, справа все агенты квадратиками — появляются по мере входа и сжимаются, чтобы поместились все. Когда все собрались — скрой и начинай.' : 'Сейчас на проекторе игровой экран: слева таймер и срочные задания, рядом рейтинг, справа большое поле фото. QR можно вернуть, если кто-то опоздал.') + '</p><button class="big' + (H.show ? ' ghost2' : '') + '" type="button" data-h="' + (H.show ? 'hideAll' : 'showAll') + '">' + (H.show ? 'Скрыть QR и агентов → игровой экран' : '📲 Показать QR и агентов') + '</button>');
   if(st === 'lobby') h += sec('▶ Старт', '', '<div class="lbl">Длительность операции</div>' + seg('data-hm', [10,15,20,25,30].map(function(m){ return [m, m + ' мин']; }), hmin) + '<button class="big" type="button" data-h="start">Начать операцию · ' + hmin + ' мин</button>');
   if(st === 'live'){
     h += '<div class="two"><button type="button" class="b2" data-h="plus">＋2 минуты</button><button type="button" class="b2 r" data-h="end">Закончить сейчас</button></div>';
@@ -578,7 +578,7 @@ function screenView(){
   if(B.st === 'over'){ if(!stageOn) startStage(); return; }
   stageOn = false; var st = document.querySelector('.stage'); if(st) st.remove();
   if(!$('#tvw')) app.innerHTML = '<div class="tvw" id="tvw"><div class="tvl a-q"><div class="k">TEENS PARTY · CHRISTMAS</div><h1>Агент<em>Рождества</em></h1><div class="qr">' + qrImg() + '</div><div class="go">ИГРАЙ · PLAY</div><div class="hint2">teensparty.fun/xmas26/agent</div></div><div class="a-r"><div class="k">Рейтинг агентов · Agent ranking</div><div id="tvRank"></div><div id="tvFeed"></div></div><div class="a-s"><div class="tvbrand k">Агент Рождества · TEENS PARTY</div><div id="tvSide"></div></div><div class="flow a-w" id="wall"><div class="k">Фото операции · Photos</div></div></div>';
-  var tw = $('#tvw'); if(tw.classList.contains('noqr') !== !!B.noqr){ tw.classList.toggle('noqr', !!B.noqr); }
+  $('#tvw').classList.add('noqr');
   var r = '';
   if(B.top && B.top.length) r = B.top.slice(0, 5).map(function(x, i){ return '<div class="tvr' + (i === 0 ? ' f' : '') + '"><div class="n">' + (i + 1) + '</div><div>' + esc(cname(x.cn)) + '<small>' + esc(cname(x.cn, true).split(' / ')[1]) + ' · ' + x.a + ' 🏅</small></div><div>★ ' + x.pts + '</div></div>'; }).join('');
   else r = '<div class="tvr"><div class="n">🎄</div><div>Сканируй QR и заполни досье<small>Scan the QR and fill in your file</small></div><div></div></div>';
@@ -595,17 +595,20 @@ var RSEEN = null;
 function rosterView(){
   var r = $('#roster');
   if(!B || !B.show || B.st === 'over'){ if(r) r.remove(); RSEEN = null; return; }
-  if(!r){ r = document.createElement('div'); r.id = 'roster'; r.className = 'roster'; r.innerHTML = '<div class="rh"><div><div class="k">TEENS PARTY · CHRISTMAS</div><h1>Агенты<em>на задании</em></h1></div><div style="display:flex;align-items:center;gap:2vw"><div class="rc" id="rc"></div><div class="rq">' + qrImg() + '</div></div></div><div class="rgrid" id="rgrid"></div>'; document.body.appendChild(r); RSEEN = RSEEN || {}; }
+  if(!r){ r = document.createElement('div'); r.id = 'roster'; r.className = 'roster'; r.innerHTML = '<div class="tvl rl"><div class="k">TEENS PARTY · CHRISTMAS</div><h1>Агент<em>Рождества</em></h1><div class="qr">' + qrImg() + '</div><div class="go">ИГРАЙ · PLAY</div><div class="hint2">teensparty.fun/xmas26/agent</div></div><div class="rr"><div class="rh"><div class="k">Агенты на задании · Agents</div><div class="rc" id="rc"></div></div><div class="rgrid" id="rgrid"></div></div>'; document.body.appendChild(r); RSEEN = RSEEN || {}; }
   var all = B.all || [], g = $('#rgrid');
   $('#rc').innerHTML = all.length + '<small>АГЕНТОВ · AGENTS</small>';
-  var n = all.length, W = innerWidth * .94, Hh = innerHeight - 44 - innerHeight * .26, tw = 220;
-  while(tw > 90){ var cols = Math.floor((W + innerWidth * .01) / (tw + innerWidth * .01)), rows = Math.ceil(n / Math.max(1, cols)); if(rows * (tw * .95 + innerWidth * .01) <= Hh) break; tw -= 6; }
-  g.style.setProperty('--tw', tw + 'px');
+
   all.forEach(function(x){ var key = x.cn + ':' + x.nm; if(RSEEN[key]) return; RSEEN[key] = 1; var d = document.createElement('div'); d.className = 'rt new'; d.innerHTML = '<div class="e">' + emo(x.cn) + '</div><b>' + esc(cname(x.cn).replace(/\s\S+$/, '')) + '</b><small>' + esc(x.nm) + '</small>'; g.appendChild(d); });
   // кого удалили — убрать
   var keys = all.map(function(x){ return x.cn + ':' + x.nm; });
   if(g.children.length > all.length){ g.innerHTML = ''; RSEEN = {}; all.forEach(function(x){ RSEEN[x.cn + ':' + x.nm] = 1; var d = document.createElement('div'); d.className = 'rt'; d.innerHTML = '<div class="e">' + emo(x.cn) + '</div><b>' + esc(cname(x.cn).replace(/\s\S+$/, '')) + '</b><small>' + esc(x.nm) + '</small>'; g.appendChild(d); }); }
+  rosterFit();
 }
+// подбираем размер квадратиков по факту: самый крупный, при котором все помещаются
+function rosterFit(){ var g = $('#rgrid'); if(!g) return; var lo = 56, hi = 300;
+  while(hi - lo > 4){ var mid = (lo + hi) >> 1; g.style.setProperty('--tw', mid + 'px'); if(g.scrollHeight <= g.clientHeight + 1) lo = mid; else hi = mid; }
+  g.style.setProperty('--tw', lo + 'px'); }
 function setHtml(sel, h){ var e = $(sel); if(e && e.innerHTML !== h) e.innerHTML = h; }
 var PCN = {}, FI = 0, LANE = 0, FLOWT = null;
 function paintWall(){ var w = $('#wall'); if(!w) return; var e = w.querySelector('.wempty');
