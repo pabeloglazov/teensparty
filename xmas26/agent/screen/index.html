@@ -156,7 +156,8 @@ p.l{font-size:15px;line-height:1.45;color:var(--mu);margin-top:10px}
 body.tv{overflow:hidden}body.tv main{max-width:none;padding:0}body.tv .langsw,body.tv .tabs{display:none}body.tv .k{font-size:clamp(12px,1.1vw,22px)}
 .tvw{display:grid;grid-template-columns:min(28vw,52vh) minmax(0,1fr) minmax(260px,24vw);gap:3vw;padding:4vh 3vw;height:calc(100vh - 44px);align-items:start}
 .tvl h1{font-size:clamp(36px,4.3vw,100px)}.tvl .qr{background:#fff;border-radius:28px;padding:18px;margin-top:3vh;width:100%}.tvl .qr img{width:100%!important;height:auto!important;aspect-ratio:1;display:block;image-rendering:pixelated}
-.tvl .go{font-weight:900;font-size:clamp(28px,3.6vw,72px);margin-top:1.5vh;text-align:center}.tvl .hint2{font-weight:700;font-size:clamp(13px,1.1vw,20px);color:var(--mu);margin-top:6px;text-align:center}
+.rl .go{font-size:calc(min(30vw,56vh) / 6.9)!important;margin-top:2.4vh!important}
+.tvl .go{letter-spacing:.06em;font-weight:900;font-size:clamp(28px,3.6vw,72px);margin-top:1.5vh;text-align:center}.tvl .hint2{font-weight:700;font-size:clamp(13px,1.1vw,20px);color:var(--mu);margin-top:6px;text-align:center}
 .tvr{display:grid;grid-template-columns:3.4vw 1fr auto;align-items:center;gap:16px;background:var(--card);border-radius:24px;padding:2vh 1.8vw;margin-top:1.6vh;font-weight:900;font-size:clamp(18px,1.9vw,40px);transition:transform .6s}
 .tvr .n{color:var(--gold)}.tvr>div:nth-child(2){min-width:0;line-height:1.1}.tvr small{display:block;font-size:.5em;font-weight:700;color:var(--mu)}.tvr.f{background:var(--red)}.tvr.f .n{color:#fff}
 .tvt{background:var(--card);border-radius:22px;padding:1.4vh 1.4vw;text-align:center}.tvt small{font-size:clamp(12px,1vw,18px);font-weight:800;letter-spacing:.14em;color:var(--gold)}
@@ -577,7 +578,7 @@ function screenView(){
   if(!B){ app.innerHTML = ''; return; }
   if(B.st === 'over'){ if(!stageOn) startStage(); return; }
   stageOn = false; var st = document.querySelector('.stage'); if(st) st.remove();
-  if(!$('#tvw')) app.innerHTML = '<div class="tvw" id="tvw"><div class="tvl a-q"><div class="k">TEENS PARTY · CHRISTMAS</div><h1>Агент<em>Рождества</em></h1><div class="qr">' + qrImg() + '</div><div class="go">ИГРАЙ · PLAY</div><div class="hint2">teensparty.fun/xmas26/agent</div></div><div class="a-r"><div class="k">Рейтинг агентов · Agent ranking</div><div id="tvRank"></div><div id="tvFeed"></div></div><div class="a-s"><div class="tvbrand k">Агент Рождества · TEENS PARTY</div><div id="tvSide"></div></div><div class="flow a-w" id="wall"><div class="k">Фото операции · Photos</div></div></div>';
+  if(!$('#tvw')) app.innerHTML = '<div class="tvw" id="tvw"><div class="tvl a-q"><div class="k">TEENS PARTY · CHRISTMAS</div><h1>Агент<em>Рождества</em></h1><div class="qr">' + qrImg() + '</div><div class="go">СКАНИРУЙ</div></div><div class="a-r"><div class="k">Рейтинг агентов · Agent ranking</div><div id="tvRank"></div><div id="tvFeed"></div></div><div class="a-s"><div class="tvbrand k">Агент Рождества · TEENS PARTY</div><div id="tvSide"></div></div><div class="flow a-w" id="wall"><div class="k">Фото операции · Photos</div></div></div>';
   $('#tvw').classList.add('noqr');
   var r = '';
   if(B.top && B.top.length) r = B.top.slice(0, 5).map(function(x, i){ return '<div class="tvr' + (i === 0 ? ' f' : '') + '"><div class="n">' + (i + 1) + '</div><div>' + esc(cname(x.cn)) + '<small>' + esc(cname(x.cn, true).split(' / ')[1]) + ' · ' + x.a + ' 🏅</small></div><div>★ ' + x.pts + '</div></div>'; }).join('');
@@ -595,7 +596,7 @@ var RSEEN = null;
 function rosterView(){
   var r = $('#roster');
   if(!B || !B.show || B.st === 'over'){ if(r) r.remove(); RSEEN = null; return; }
-  if(!r){ r = document.createElement('div'); r.id = 'roster'; r.className = 'roster'; r.innerHTML = '<div class="tvl rl"><div class="k">TEENS PARTY · CHRISTMAS</div><h1>Агент<em>Рождества</em></h1><div class="qr">' + qrImg() + '</div><div class="go">ИГРАЙ · PLAY</div><div class="hint2">teensparty.fun/xmas26/agent</div></div><div class="rr"><div class="rh"><div class="k">Агенты на задании · Agents</div><div class="rc" id="rc"></div></div><div class="rgrid" id="rgrid"></div></div>'; document.body.appendChild(r); RSEEN = RSEEN || {}; }
+  if(!r){ r = document.createElement('div'); r.id = 'roster'; r.className = 'roster'; r.innerHTML = '<div class="tvl rl"><div class="k">TEENS PARTY · CHRISTMAS</div><h1>Агент<em>Рождества</em></h1><div class="qr">' + qrImg() + '</div><div class="go">СКАНИРУЙ</div></div><div class="rr"><div class="rh"><div class="k">Агенты на задании · Agents</div><div class="rc" id="rc"></div></div><div class="rgrid" id="rgrid"></div></div>'; document.body.appendChild(r); RSEEN = RSEEN || {}; }
   var all = B.all || [], g = $('#rgrid');
   $('#rc').innerHTML = all.length + '<small>АГЕНТОВ · AGENTS</small>';
 
