@@ -156,7 +156,7 @@ p.l{font-size:15px;line-height:1.45;color:var(--mu);margin-top:10px}
 body.tv{overflow:hidden}body.tv main{max-width:none;padding:0}body.tv .langsw,body.tv .tabs{display:none}body.tv .k{font-size:clamp(12px,1.1vw,22px)}
 .tvw{display:grid;grid-template-columns:min(28vw,52vh) minmax(0,1fr) minmax(260px,24vw);gap:3vw;padding:4vh 3vw;height:calc(100vh - 44px);align-items:start}
 .tvl h1{font-size:clamp(36px,4.3vw,100px)}.tvl .qr{background:#fff;border-radius:28px;padding:18px;margin-top:3vh;width:100%}.tvl .qr img{width:100%!important;height:auto!important;aspect-ratio:1;display:block;image-rendering:pixelated}
-.rl .go{font-size:calc(min(30vw,56vh) / 6.9)!important;margin-top:2.4vh!important}
+.rl .go{margin-top:2.4vh}
 .tvl .go{letter-spacing:.06em;font-weight:900;font-size:clamp(28px,3.6vw,72px);margin-top:1.5vh;text-align:center}.tvl .hint2{font-weight:700;font-size:clamp(13px,1.1vw,20px);color:var(--mu);margin-top:6px;text-align:center}
 .tvr{display:grid;grid-template-columns:3.4vw 1fr auto;align-items:center;gap:16px;background:var(--card);border-radius:24px;padding:2vh 1.8vw;margin-top:1.6vh;font-weight:900;font-size:clamp(18px,1.9vw,40px);transition:transform .6s}
 .tvr .n{color:var(--gold)}.tvr>div:nth-child(2){min-width:0;line-height:1.1}.tvr small{display:block;font-size:.5em;font-weight:700;color:var(--mu)}.tvr.f{background:var(--red)}.tvr.f .n{color:#fff}
@@ -604,12 +604,16 @@ function rosterView(){
   // кого удалили — убрать
   var keys = all.map(function(x){ return x.cn + ':' + x.nm; });
   if(g.children.length > all.length){ g.innerHTML = ''; RSEEN = {}; all.forEach(function(x){ RSEEN[x.cn + ':' + x.nm] = 1; var d = document.createElement('div'); d.className = 'rt'; d.innerHTML = '<div class="e">' + emo(x.cn) + '</div><b>' + esc(cname(x.cn).replace(/\s\S+$/, '')) + '</b><small>' + esc(x.nm) + '</small>'; g.appendChild(d); }); }
-  rosterFit();
+  rosterFit(); fitScan();
 }
 // подбираем размер квадратиков по факту: самый крупный, при котором все помещаются
 function rosterFit(){ var g = $('#rgrid'); if(!g) return; var lo = 56, hi = 300;
   while(hi - lo > 4){ var mid = (lo + hi) >> 1; g.style.setProperty('--tw', mid + 'px'); if(g.scrollHeight <= g.clientHeight + 1) lo = mid; else hi = mid; }
   g.style.setProperty('--tw', lo + 'px'); }
+// «СКАНИРУЙ» ровно по ширине QR, чуть уже краёв
+function fitScan(){ [].forEach.call(document.querySelectorAll('.tvl'), function(box){ var q = box.querySelector('.qr'), g = box.querySelector('.go'); if(!q || !g || !q.offsetWidth) return;
+  g.style.whiteSpace = 'nowrap'; g.style.letterSpacing = '0'; g.style.fontSize = '100px'; var rg = document.createRange(); rg.selectNodeContents(g); var w = rg.getBoundingClientRect().width; if(!w) return; g.style.fontSize = Math.floor(100 * q.offsetWidth * .9 / w) + 'px'; g.style.width = q.offsetWidth + 'px'; }); }
+addEventListener('resize', fitScan);
 function setHtml(sel, h){ var e = $(sel); if(e && e.innerHTML !== h) e.innerHTML = h; }
 var PCN = {}, FI = 0, LANE = 0, FLOWT = null;
 function paintWall(){ var w = $('#wall'); if(!w) return; var e = w.querySelector('.wempty');
