@@ -894,6 +894,20 @@ ONLY</span></div>
     }catch(e){ o = {}; }
     return o;
   })();
+  /* Метки для учёта записей (стандарт TEENS PARTY): последняя размеченная ссылка этого события хранится на устройстве
+     до успешной записи (переживает обновление страницы, 30 дней), к другому событию не переносится. Сервер считает только новые записи. */
+  var RG_UTM = (function(){
+    var key = 'tp_utm_' + EVENT_ID, o = {}, c = function(v){ return String(v || '').toLowerCase().replace(/[^a-z0-9_.\-]/g, '').slice(0, 60); };
+    try{
+      var p = new URLSearchParams(location.search);
+      if(p.get('utm_source')){
+        ['source','medium','campaign','content'].forEach(function(k){ var v = c(p.get('utm_' + k)); if(v) o[k] = v; });
+        if(o.source) localStorage.setItem(key, JSON.stringify({u:o, t:Date.now()})); else o = {};
+      }
+      if(!o.source){ var s = JSON.parse(localStorage.getItem(key) || 'null'); if(s && s.u && s.u.source && Date.now() - (+s.t || 0) < 30 * 864e5) o = s.u; else localStorage.removeItem(key); }
+    }catch(e){ o = {}; }
+    return { get:function(){ return o; }, done:function(){ try{ localStorage.removeItem(key); }catch(e){} } };
+  })();
   var canTrack = /(^|\.)teensparty\.fun$/.test(location.hostname);
   function track(ev){
     if(!canTrack) return;
@@ -1391,10 +1405,10 @@ ONLY</span></div>
     function submit(){
       var f = S.f, nm = split(f.name), pn = split(f.pname);
       S.busy = true; S.err = ''; render();
-      fetch(CHECKIN, {method:'POST', body:JSON.stringify({fn:'evJoinSite', args:[EVENT_ID, {first:nm[0], last:nm[1], age:f.age, phone:f.noPhone ? '' : f.phone, noPhone:!!f.noPhone, pFirst:pn[0], pLast:pn[1], pPhone:f.pphone, consent:true, friends:f.friends || 0, bring:'', by:BY}]})})
+      fetch(CHECKIN, {method:'POST', body:JSON.stringify({fn:'evJoinSite', args:[EVENT_ID, {first:nm[0], last:nm[1], age:f.age, phone:f.noPhone ? '' : f.phone, noPhone:!!f.noPhone, pFirst:pn[0], pLast:pn[1], pPhone:f.pphone, consent:true, friends:f.friends || 0, bring:'', by:BY, utm:RG_UTM.get()}]})})
         .then(function(r){ return r.json(); })
         .then(function(j){ S.busy = false; if(!j.ok){ var m = String(j.error || ''); S.err = m === 'full' ? x('full') : m === 'closed' ? x('closed') : m === 'too_many' ? x('many') : x('gen'); return render(); }
-          S.mates = (j.data && j.data.mates) || []; S.bk = (j.data && j.data.bk) || ''; S.done = true; render(); addTicket({n:split(f.name)[0], no:+(j.data && j.data.no) || 0, fr:+f.friends || 0, bk:(j.data && j.data.bk) || ''}); mark(); try{ GL.reload(); }catch(e){} track('registered'); refresh(); })
+          S.mates = (j.data && j.data.mates) || []; S.bk = (j.data && j.data.bk) || ''; S.done = true; RG_UTM.done(); render(); addTicket({n:split(f.name)[0], no:+(j.data && j.data.no) || 0, fr:+f.friends || 0, bk:(j.data && j.data.bk) || ''}); mark(); try{ GL.reload(); }catch(e){} track('registered'); refresh(); })
         .catch(function(){ S.busy = false; S.err = x('gen'); render(); });
     }
     var H = {

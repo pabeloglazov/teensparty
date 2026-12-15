@@ -1329,6 +1329,7 @@ function evJoinKnown(eid, key, f, by) {
     const inv = inviterFor_(by, t.id);
     const res = evPut_(e, t, f, Object.assign(parNew ? { parNew: '1' } : {}, inv ? { by: inv.id } : {}));
     if (inv) res.inviter = inv.first;
+    if (!res.again) utmCount_(e, f.utm);
     return res;
   }));
 }
@@ -1356,6 +1357,7 @@ function evJoinNew(eid, f, by) {
       const inv = inviterFor_(by, same.id);
       const r0 = evPut_(e, same, f, Object.assign(parNew ? { parNew: '1' } : {}, inv ? { by: inv.id } : {}));
       r0.first = first; if (inv) r0.inviter = inv.first;
+      if (!r0.again) utmCount_(e, f.utm);
       return r0;
     }
     const o = Object.assign({ id: uid_('T'), first, last, phone, age: String(age), ageAt: today_(), groups: '', createdAt: today_(), source: 'event', review: '1', archived: '', invitedBy: '' }, par);
@@ -1364,6 +1366,7 @@ function evJoinNew(eid, f, by) {
     const res = evPut_(e, o, f, { isNew: '1', by: inviter ? inviter.id : '' });
     append_('Подростки', o);
     res.isNew = true; if (inviter) res.inviter = inviter.first;
+    utmCount_(e, f.utm);
     return res;
   }));
 }
@@ -1408,9 +1411,33 @@ function evJoinSite(eid, f) {
       append_('Подростки', o);
       res.isNew = true;
     }
+    if (!res.again) utmCount_(e, f.utm);
     res.first = first; res.bk = ballKey_(res.id, e.id); delete res.id; // наружу — только то, что человек ввёл сам, и ключ его шара
     return res;
   }));
+}
+// Учёт новых регистраций по UTM — только агрегаты, без людей. Таблица «TEENS PARTY — аналитика (только агрегаты)»,
+// лист «Registrations UTM»: дата (PT) · событие · source · medium · campaign · content · число новых записей.
+// Считается только новая строка в «Регистрации» (повтор той же записи и ошибки не считаются). Без меток — source "direct".
+const UTM_SS_DEFAULT_ = '1GHzIAGv9T4644VVSzA7ZtE4rIcGn1gU1h6IJYKHYapw', UTM_SHEET_ = 'Registrations UTM';
+function utmClean_(u) {
+  const c = v => { const x = String(v == null ? '' : v).toLowerCase().replace(/[^a-z0-9_.\-]/g, '').slice(0, 60); return /\d{7,}/.test(x) ? '' : x; };
+  u = (u && typeof u === 'object') ? u : {};
+  const o = { source: c(u.source), medium: c(u.medium), campaign: c(u.campaign), content: c(u.content) };
+  return o.source ? o : { source: 'direct', medium: '', campaign: '', content: '' };
+}
+function utmCount_(e, u) {
+  try {
+    const o = utmClean_(u), id = PropertiesService.getScriptProperties().getProperty('UTM_SS_ID') || UTM_SS_DEFAULT_;
+    const ss = SpreadsheetApp.openById(id), head = ['Date (PT)', 'Event ID', 'Event', 'Source', 'Medium', 'Campaign', 'Content', 'Registrations'];
+    let sh = ss.getSheetByName(UTM_SHEET_);
+    if (!sh) { sh = ss.insertSheet(UTM_SHEET_); sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold'); sh.setFrozenRows(1); }
+    const key = [today_(), e.id, String(e.name || '').slice(0, 80), o.source, o.medium, o.campaign, o.content], n = sh.getLastRow();
+    const rows = n > 1 ? sh.getRange(2, 1, n - 1, head.length).getDisplayValues() : [];
+    const i = rows.findIndex(r => key.every((k, j) => j === 2 || String(r[j]) === String(k)));
+    if (i >= 0) sh.getRange(i + 2, 8, 1, 1).setValues([[(+rows[i][7] || 0) + 1]]);
+    else sh.appendRow(key.concat([1]));
+  } catch (err) { try { console.error('utmCount_', String(err)); } catch (x) {} } // учёт никогда не ломает запись
 }
 function inviteInfo(by) {
   return out_(() => { const t = rows_('Подростки').find(x => x.id === by && x.archived !== '1'); if (!t) throw new Error('bad_invite'); return { first: t.first, when: nextMeet_() }; });
