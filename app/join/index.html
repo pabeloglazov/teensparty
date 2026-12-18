@@ -120,6 +120,7 @@ const ERR = () => ({
   expired: tr('Прошло много времени. Найди себя ещё раз.', 'That took a while. Please find yourself again.'),
   use_lookup: tr('Найди себя по номеру и дню рождения.', 'Find yourself by number and birthday.'),
   closed: tr('Регистрация на это событие закрыта.', 'Registration for this event is closed.'),
+  age_limit: tr('Это событие для другого возраста. Если это ошибка — напиши лидеру.', 'This event is for a different age group. If this is a mistake, message a leader.'),
   full: tr('Места закончились. Напиши лидеру — возможно, место появится.', 'No spots left. Message a leader — a spot may open up.'),
   need_name: tr('Напиши имя и фамилию', 'Enter your first and last name'),
   need_age: tr('Выбери возраст', 'Choose your age'),
@@ -162,6 +163,7 @@ const when = e => fdate(e.date) + (t12(e.time) ? ' · ' + t12(e.time) : '');
 const price = e => !e.paid ? tr('Бесплатно', 'Free') : e.price ? (/^\d/.test(e.price) ? '$' + e.price : e.price) : tr('Платно', 'Paid');
 const mapUrl = e => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(e.place);
 const ir = (ic, l, v, sub, href) => `<${href ? `a class="ir" href="${href}" target="_blank" rel="noopener"` : 'div class="ir"'}><span class="ic">${ico(ic, '#FF8A3D', 19, 2)}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span class="xs mu" style="font-weight:700;letter-spacing:.06em">${l}</span><span style="font-size:15px;font-weight:600;line-height:1.3">${esc(v)}</span>${sub ? `<span class="xs" style="color:${href ? 'var(--acc2)' : 'var(--mu)'}">${esc(sub)}</span>` : ''}</span>${href ? ico(I.right, '#FFB27A', 18, 2.5) : ''}</${href ? 'a' : 'div'}>`;
+const ageTxt = e => e.ageMin && e.ageMax ? (e.ageMin === e.ageMax ? e.ageMin : e.ageMin + '–' + e.ageMax) + tr(' лет', ' y.o.') : e.ageMin ? tr('от ' + e.ageMin + ' лет', e.ageMin + '+ y.o.') : tr('до ' + e.ageMax + ' лет', 'up to ' + e.ageMax + ' y.o.');
 function hero(full) {
   const e = S.ev, n = e.going || 0;
   const head = `<div style="display:flex;flex-direction:column;gap:6px"><div class="k" style="font-size:12px;color:var(--acc2)">SOL 3:16 TEENS</div><div class="h2">${esc(e.name)}</div>`;
@@ -169,6 +171,7 @@ function hero(full) {
   return `<div class="hero">${e.img ? `<img src="${e.img}" alt="">` : ''}${head}${e.descOn && e.desc ? `<div class="sm" style="color:var(--tx2);line-height:1.45;white-space:pre-line">${esc(e.desc)}</div>` : ''}</div><div style="height:1px;background:#3A2414"></div>
     ${ir(I.cal, tr('КОГДА', 'WHEN'), when(e))}${e.place ? ir(I.pin, tr('ГДЕ', 'WHERE'), e.place, tr('Открыть на карте', 'Open in maps'), mapUrl(e)) : ir(I.pin, tr('ГДЕ', 'WHERE'), tr('Место уточним', 'Place to be confirmed'))}
     ${ir(I.usd, tr('СТОИМОСТЬ', 'PRICE'), price(e), e.paid ? (e.incl || tr('с человека', 'per person')) : '')}
+    ${e.ageMin || e.ageMax ? ir(I.ppl, tr('ВОЗРАСТ', 'AGE'), ageTxt(e)) : ''}
     ${ir(I.ppl, tr('ИДУТ', 'GOING'), e.cap ? n + tr(' из ', ' of ') + e.cap + tr(' мест', ' spots') : n ? n + tr(' чел.', ' people') : tr('Будь первым', 'Be the first'), e.cap ? (e.cap - n > 0 ? tr('осталось ', '') + (e.cap - n) + tr('', ' left') : tr('мест больше нет', 'no spots left')) : '')}</div>`;
 }
 const intro = () => S.ev.inviter ? `<div style="display:flex;align-items:center;gap:12px"><span class="av">${esc(S.ev.inviter.charAt(0))}</span><div><div style="font-size:16px;font-weight:700">${tr('Тебя зовёт ', '')}${esc(S.ev.inviter)}${tr('', ' invites you')}</div><div class="sm mu">${tr('на встречу подростков SOL 3:16 Teens', 'to a SOL 3:16 Teens hangout')}</div></div></div>` : '';

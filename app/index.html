@@ -1068,6 +1068,8 @@ function evEditOverlay(o) {
     ${F.paid ? `<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px">${fld('ov.f.price', tr('Цена с человека', 'Price per person'), F.price, 'text', '$15')}${fld('ov.f.incl', tr('Что входит', 'What’s included'), F.incl, 'text', tr('Например, коньки', 'E.g. skates'))}</div>` : ''}
     ${evTgRow('lim', F.lim, tr('Ограничить места', 'Limit spots'), tr('покажем, сколько осталось', 'we show how many are left'))}
     ${F.lim ? fld('ov.f.cap', tr('Сколько мест', 'How many spots'), F.cap, 'text', '30', 'inputmode="numeric"') : ''}
+    ${evTgRow('ageOn', F.ageOn, tr('Ограничение по возрасту', 'Age limit'), tr('запишутся только подростки этого возраста', 'only teens of this age can sign up'))}
+    ${F.ageOn ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${fld('ov.f.ageMin', tr('Возраст от', 'Age from'), F.ageMin, 'text', '12', 'inputmode="numeric"')}${fld('ov.f.ageMax', tr('Возраст до', 'Age to'), F.ageMax, 'text', '18', 'inputmode="numeric"')}</div>` : ''}
     <div class="sec" style="padding-top:6px">${tr('РЕГИСТРАЦИЯ', 'REGISTRATION')}</div>
     ${evTgRow('open', F.open, tr('Открыть регистрацию', 'Open registration'), tr('ссылка и QR появятся сразу', 'the link and QR appear right away'))}
     ${F.open ? evTgRow('askFriend', F.askFriend, tr('Спросить: приведу друга', 'Ask: bringing a friend'), tr('сколько человек с собой', 'how many people they bring')) + evTgRow('askBring', F.askBring, tr('Спросить: что принесу', 'Ask: what I will bring'), tr('свободный ответ', 'free-text answer'))
@@ -1750,14 +1752,15 @@ const H = {
   },
   evMark(id) { const e = D.events.find(x => x.id === id); if (!e) return; if (evFuture(e)) return toast(evSoon(e)); S.meet = { kind: 'event', meetId: e.id, label: e.name, date: e.date }; S.ov = null; S.q = ''; S.closed = {}; S.tab = 'mark'; render(); syncMarks(); },
   editEv(id) { const e = D.events.find(x => x.id === id);
-    S.ov = { type: 'ev', id: id || '', f: e ? { name: e.name, date: e.date, time: e.time || '', place: e.place || '', desc: e.desc || '', descOn: !!e.descOn, paid: !!e.paid, price: e.price || '', incl: e.incl || '', lim: !!e.cap, cap: e.cap ? String(e.cap) : '', open: !!e.open, askFriend: !!e.askFriend, askBring: !!e.askBring }
-      : { name: '', date: D.today, time: '18:00', place: '', desc: '', descOn: false, paid: false, price: '', incl: '', lim: false, cap: '', open: true, askFriend: true, askBring: false } };
+    S.ov = { type: 'ev', id: id || '', f: e ? { name: e.name, date: e.date, time: e.time || '', place: e.place || '', desc: e.desc || '', descOn: !!e.descOn, paid: !!e.paid, price: e.price || '', incl: e.incl || '', lim: !!e.cap, cap: e.cap ? String(e.cap) : '', ageOn: !!(e.ageMin || e.ageMax), ageMin: e.ageMin ? String(e.ageMin) : '', ageMax: e.ageMax ? String(e.ageMax) : '', open: !!e.open, askFriend: !!e.askFriend, askBring: !!e.askBring }
+      : { name: '', date: D.today, time: '18:00', place: '', desc: '', descOn: false, paid: false, price: '', incl: '', lim: false, cap: '', ageOn: false, ageMin: '', ageMax: '', open: true, askFriend: true, askBring: false } };
     rerender(); if (id) evLoadImg(id); },
   delEv(id) { S.ov = { type: 'evDel', id }; rerender(); },
   async saveEv() { syncForm(); const F = S.ov.f, id = S.ov.id; const name = (F.name || '').trim(); if (!name) { S.ov.err = tr('Введите название', 'Enter a name'); return rerender(); }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(F.date || '')) { S.ov.err = tr('Укажите дату', 'Set a date'); return rerender(); }
     if (F.lim && !(parseInt(F.cap, 10) > 0)) { S.ov.err = tr('Укажите, сколько мест', 'Set how many spots'); return rerender(); }
-    const p = { name, date: F.date, time: F.time || '', place: F.place || '', desc: F.desc || '', descOn: !!(F.descOn && String(F.desc || '').trim()), paid: !!F.paid, price: F.paid ? F.price || '' : '', incl: F.paid ? F.incl || '' : '', cap: F.lim ? F.cap : '', open: !!F.open, askFriend: !!(F.open && F.askFriend), askBring: !!(F.open && F.askBring) };
+    if (F.ageOn && !(parseInt(F.ageMin, 10) > 0) && !(parseInt(F.ageMax, 10) > 0)) { S.ov.err = tr('Укажите возраст: от или до', 'Set an age: from or to'); return rerender(); }
+    const p = { name, date: F.date, time: F.time || '', place: F.place || '', desc: F.desc || '', descOn: !!(F.descOn && String(F.desc || '').trim()), paid: !!F.paid, price: F.paid ? F.price || '' : '', incl: F.paid ? F.incl || '' : '', cap: F.lim ? F.cap : '', ageMin: F.ageOn ? F.ageMin || '' : '', ageMax: F.ageOn ? F.ageMax || '' : '', open: !!F.open, askFriend: !!(F.open && F.askFriend), askBring: !!(F.open && F.askBring) };
     if (F.img != null) { p.img = F.img; p.thumb = F.thumb || ''; }
     try { const ev = id ? await api('editEvent', Object.assign({ id }, p)) : await api('addEvent', p); if (F.img != null) EVIMG[ev.id] = F.img;
       const i = D.events.findIndex(x => x.id === ev.id); if (i >= 0) D.events[i] = ev; else D.events.push(ev); saveBoot();

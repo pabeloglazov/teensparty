@@ -14,7 +14,7 @@ const COLS = {
     ['ig','Instagram'],['tgId','Telegram ID'],['archived','Скрыт'],['igStatus','Instagram: статус'],['tgChat','В Telegram-чате'],['age','Возраст (со слов)'],['ageAt','Возраст указан (дата)'],['isLeader','Лидер'],['del','Удалён']],
   'Посещения': [['id','ID'],['date','Дата'],['kind','Тип'],['meetId','Встреча (ID)'],['teenId','Подросток (ID)'],['teenName','Подросток'],['by','Отметил'],['method','Способ'],['ts','Время отметки']],
   'Группы': [['id','ID'],['name','Название'],['leader','Лидер'],['day','День (0=вс)'],['time','Время'],['active','Активна'],['addr','Адрес'],['contact','Контакт лидера']],
-  'События': [['id','ID'],['name','Название'],['date','Дата'],['reg','Регистраций'],['time','Время'],['place','Место'],['desc','Описание'],['descOn','Показывать описание'],['thumb','Миниатюра'],['img','Фото'],['paid','Платно'],['price','Цена'],['incl','Что входит'],['cap','Мест'],['open','Регистрация открыта'],['askFriend','Спросить про друга'],['askBring','Спросить, что принесёт'],['by','Создал']],
+  'События': [['id','ID'],['name','Название'],['date','Дата'],['reg','Регистраций'],['time','Время'],['place','Место'],['desc','Описание'],['descOn','Показывать описание'],['thumb','Миниатюра'],['img','Фото'],['paid','Платно'],['price','Цена'],['incl','Что входит'],['cap','Мест'],['open','Регистрация открыта'],['askFriend','Спросить про друга'],['askBring','Спросить, что принесёт'],['by','Создал'],['ageMin','Возраст от'],['ageMax','Возраст до']],
   'Регистрации': [['id','ID'],['eventId','Событие (ID)'],['teenId','Подросток (ID)'],['teenName','Подросток'],['friends','Друзей с собой'],['bring','Что принесёт'],['isNew','Новый'],['by','Позвал (ID)'],['parNew','Добавил родителя'],['ts','Когда']],
   '_Фото': [['id','ID'],['n','Часть'],['data','Данные']],
   'Лидеры': [['id','ID'],['email','Email'],['name','Имя'],['role','Роль'],['groups','Группы (ID)'],['status','Статус'],['code','Код приглашения'],['invitedAt','Приглашён']],
@@ -1072,11 +1072,14 @@ function evClean_(p) {
   if ('price' in p) o.price = cl(p.price, 20);
   if ('incl' in p) o.incl = cl(p.incl, 60);
   if ('cap' in p) { const n = parseInt(p.cap, 10); o.cap = n > 0 ? String(Math.min(n, 9999)) : ''; }
+  // ограничение по возрасту: оба поля пустые — без ограничения; одно из полей можно оставить пустым
+  ['ageMin', 'ageMax'].forEach(k => { if (k in p) { const n = parseInt(p[k], 10); o[k] = n >= 5 && n <= 99 ? String(n) : ''; } });
+  if (o.ageMin && o.ageMax && +o.ageMin > +o.ageMax) { const x = o.ageMin; o.ageMin = o.ageMax; o.ageMax = x; }
   return o;
 }
 function evOut_(e) {
   return { id: e.id, name: e.name, date: e.date, reg: +e.reg || 0, time: e.time || '', place: e.place || '', desc: e.desc || '', descOn: e.descOn === '1', thumb: e.thumb || '', img: e.img === '1',
-    paid: e.paid === '1', price: e.price || '', incl: e.incl || '', cap: +e.cap || 0, open: e.open === '1', askFriend: e.askFriend === '1', askBring: e.askBring === '1' };
+    paid: e.paid === '1', price: e.price || '', incl: e.incl || '', cap: +e.cap || 0, open: e.open === '1', askFriend: e.askFriend === '1', askBring: e.askBring === '1', ageMin: +e.ageMin || 0, ageMax: +e.ageMax || 0 };
 }
 // фото события режем на части по 40 000 знаков: в ячейку больше не помещается
 function evSaveImg_(id, img, thumb) {
@@ -1304,8 +1307,28 @@ function evTicket(eid, phone, name) {
   });
 }
 function evAns_(e, f) { const n = parseInt(f && f.friends, 10); return { friends: e.askFriend === '1' && n >= 1 && n <= 3 ? String(n) : '', bring: e.askBring === '1' ? String((f && f.bring) || '').replace(/\s+/g, ' ').trim().slice(0, 80) : '' }; }
+// возраст на день события: дата рождения из карточки, иначе возраст со слов (из формы или карточки) + прошедшие годы
+function evAgeOf_(t, f, date) {
+  const b = String(t.birth || '').trim(); let m, y, mo, d;
+  if ((m = b.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else if ((m = b.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/))) { y = +m[3]; mo = +m[1]; d = +m[2]; }
+  else if ((m = b.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/))) { y = +m[3]; mo = +m[2]; d = +m[1]; }
+  const ev = String(date || today_()).split('-').map(Number);
+  if (y > 1900) return ev[0] - y - ((ev[1] < mo || (ev[1] === mo && ev[2] < d)) ? 1 : 0);
+  const fa = parseInt(f && f.age, 10); if (fa > 0) return fa;
+  const a = parseInt(t.age, 10); if (!(a > 0)) return 0;
+  const at = String(t.ageAt || '').slice(0, 4); return a + (at ? Math.max(0, ev[0] - +at) : 0);
+}
+// лидеры проходят всегда; возраст неизвестен — не блокируем
+function evAgeOk_(e, t, f) {
+  const lo = +e.ageMin || 0, hi = +e.ageMax || 0; if (!lo && !hi) return;
+  if (t.isLeader === '1') return;
+  const a = evAgeOf_(t, f, e.date); if (!a) return;
+  if ((lo && a < lo) || (hi && a > hi)) throw new Error('age_limit');
+}
 function evPut_(e, t, f, extra) {
   ensure_('Регистрации');
+  evAgeOk_(e, t, f);
   const all = regs_(), mine = all.find(r => r.eventId === e.id && r.teenId === t.id), ans = evAns_(e, f);
   if (!mine && +e.cap > 0 && evGoing_(e.id, all) >= +e.cap) throw new Error('full');
   if (mine) update_('Регистрации', mine, Object.assign(ans, extra && extra.parNew ? { parNew: '1' } : {}, extra && extra.by && !mine.by && extra.by !== t.id ? { by: extra.by } : {}));
