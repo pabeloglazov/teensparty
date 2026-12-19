@@ -215,7 +215,7 @@ function doGet(e) {
 // JSON-API для приложения на GitHub Pages: POST {fn, args} -> {ok, data|error}
 function doPost(e) {
   if (e && e.parameter && e.parameter.tg) { try { tgWebhook_(e); } catch (err) { Logger.log(err); } return HtmlService.createHtmlOutput('ok'); }
-  const FNS = { requestCode, verifyCode, joinByCode, logout, api, joinInfo, joinKnown, joinPick, joinNew, joinFriends, evInfo, evLookup, evJoinKnown, evJoinNew, evJoinSite, evTicket, balls, ballPut, ballsAdmin, ballMod, sweaters, sweaterPut, sweaterVote, sweaterPhotos, sweatersAdmin, sweaterMod, sweaterClose, agJoin, agMe, agDone, agSkip, agBoard, agPhotos, agHost, agHostState, inviteInfo, inviteJoin, tgStart, tgPoll, teenApi, teenByCode };
+  const FNS = { requestCode, verifyCode, joinByCode, logout, api, joinInfo, joinKnown, joinPick, joinNew, joinFriends, evInfo, evActive, evLookup, evJoinKnown, evJoinNew, evJoinSite, evTicket, balls, ballPut, ballsAdmin, ballMod, sweaters, sweaterPut, sweaterVote, sweaterPhotos, sweatersAdmin, sweaterMod, sweaterClose, agJoin, agMe, agDone, agSkip, agBoard, agPhotos, agHost, agHostState, inviteInfo, inviteJoin, tgStart, tgPoll, teenApi, teenByCode };
   let r;
   try {
     const b = JSON.parse(e.postData.contents);
@@ -1094,6 +1094,17 @@ function evSaveImg_(id, img, thumb) {
 function evImg_(id) { return ss_().getSheetByName('_Фото') ? rows_('_Фото').filter(r => r.id === id).sort((a, b) => a.n - b.n).map(r => r.data).join('') : ''; }
 function evGoing_(eid, rg) { return (rg || regs_()).filter(r => r.eventId === eid).reduce((a, r) => a + 1 + (+r.friends || 0), 0); }
 function evGet_(eid) { const e = rows_('События').find(x => x.id === String(eid || '')); if (!e) throw new Error('no_event'); return e; }
+// публично для главной сайта: предстоящие события с открытой записью (без людей), кеш 2 мин
+function evActive() {
+  return out_(() => {
+    const c = CacheService.getScriptCache(), k = 'evact', hit = c.get(k); if (hit) return JSON.parse(hit);
+    READS_ONCE_ = true; const t = today_(), rg = regs_();
+    const list = rows_('События').filter(e => e.id && e.date >= t && e.open === '1').sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0).slice(0, 5)
+      .map(e => { const o = evOut_(e), going = evGoing_(e.id, rg); return { id: o.id, name: o.name, date: o.date, time: o.time, place: o.place, thumb: o.thumb, img: o.img, cap: o.cap, going, full: !!o.cap && going >= o.cap }; });
+    try { c.put(k, JSON.stringify(list), 120); } catch (x) {}
+    return list;
+  });
+}
 function evInfo(eid, by) {
   return out_(() => {
     READS_ONCE_ = true; const e = evGet_(eid), o = evOut_(e), going = evGoing_(e.id);

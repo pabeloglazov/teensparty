@@ -166,6 +166,7 @@ a[style*="border-radius"]:active,button:active{transform:scale(.98)}
   </div>
   <div class="chips" style="display: flex; flex-wrap: wrap; gap: 8px"><button type="button" class="chip" data-f="all">Все</button><button type="button" class="chip" data-f="party">Пати</button><button type="button" class="chip" data-f="trip">Выезды</button><button type="button" class="chip" data-f="meet">Встречи</button><button type="button" class="chip" data-f="holiday">Праздники</button></div>
   <div data-rail="1" style="display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding-bottom: 8px">
+    <div data-cat="active" id="actEv" style="display: contents"></div>
     <div data-cat="holiday" style="display: contents">
     <div style="flex: none; width: var(--cw); min-width: 280px; scroll-snap-align: start; background: #15171B; border: 1px solid #2A2D35; border-radius: 24px; padding: 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
       <div style="position: relative"><img loading="lazy" decoding="async" src="/media/gingerbread/t1.webp" alt="Подростки 3:16 TEENS вместе украшают пряничные домики" style="display: block; width: 100%; aspect-ratio: var(--ar); object-fit: cover; object-position: center 62%; border-radius: 16px"><span style="position: absolute; left: 14px; top: 14px; background: #FF8A3D; color: #0E0F12; font-family: Unbounded, sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 0.04em; padding: 8px 12px; border-radius: 8px; transform: rotate(-5deg); box-shadow: 4px 5px 0 rgba(0,0,0,0.55)">УЖЕ ПРОШЛО</span></div>
@@ -383,7 +384,7 @@ a[style*="border-radius"]:active,button:active{transform:scale(.98)}
       $$('['+catAttr+']').forEach(function(w){ w.style.display = rule(k, w.getAttribute(catAttr)) ? 'contents' : 'none'; });
       var r=btns[0].closest('[data-railwrap]').querySelector('[data-rail]'); r.scrollLeft=0; }
     btns.forEach(function(b){ b.addEventListener('click', function(){ set(b.getAttribute(attr)); }); }); set('all'); }
-  filt('data-f','data-cat', function(k,c){ return c==='empty' ? (k==='meet') : (k==='all'||k===c); });
+  filt('data-f','data-cat', function(k,c){ return c==='active' ? true : c==='empty' ? (k==='meet') : (k==='all'||k===c); });
   filt('data-g','data-gcat', function(k,c){ return k==='all'||k===c; });
   /* «3:16 TEENS» ровно во всю ширину блока */
   (function(){ var h=document.querySelector('.hero'); if(!h) return; var a=h.querySelector('.hl1'), b=h.querySelector('.hl2');
@@ -429,6 +430,36 @@ var TR={"Подростковое служение SOL RU": ["SOL RU teens minis
   var l0; try{ l0=localStorage.getItem('tp_lang'); }catch(e){}
   if(!l0){ var nl=(navigator.language||'').slice(0,2); l0 = nl==='ru'?'ru':nl==='uk'?'uk':'en'; }
   setLang(l0);
+})();
+</script>
+<script>
+/* Активные события из Check-in (дата сегодня и позже, запись открыта) — первыми в «Наши встречи» с кнопкой записи */
+(function(){
+  var API='https://script.google.com/macros/s/AKfycbw1J4PnxNLtZ8H8dCWhJpTiAeA2V-X5RWmJdB6VQPr_IFzemiKS-y_SW50PvR0dAnL6Cg/exec';
+  var PAGES={EMWJ5HI0V1X:'/xmas26/', EMXGXRWGPJN:'/love/'};
+  var T={ru:['ЗАПИСЬ ОТКРЫТА','Зарегистрироваться','Мест нет','осталось мест: '],en:['SIGN-UP OPEN','Register','Sold out','spots left: '],uk:['ЗАПИС ВІДКРИТО','Зареєструватися','Місць немає','залишилось місць: ']};
+  var M=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  var box=document.getElementById('actEv'), list=[];
+  function L(){ var l=document.documentElement.lang; return T[l]?l:'ru'; }
+  function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function dt(d,t){ var p=String(d).split('-'); return M[+p[1]-1]+' '+(+p[2])+', '+p[0]+(t?' · '+t:''); }
+  function card(e){ var t=T[L()], href=PAGES[e.id]||('/app/join/?e='+encodeURIComponent(e.id)), left=e.cap?Math.max(0,e.cap-e.going):0;
+    var img=e.thumb?'<img data-ev="'+esc(e.id)+'" src="'+esc(e.thumb)+'" alt="'+esc(e.name)+'" style="display: block; width: 100%; aspect-ratio: var(--ar); object-fit: cover; border-radius: 16px; background: #22252C">':'<div style="width: 100%; aspect-ratio: var(--ar); border-radius: 16px; background: linear-gradient(135deg,#2A1A10,#15171B); display:flex; align-items:center; justify-content:center; font-family: Unbounded, sans-serif; font-weight: 700; font-size: clamp(22px,4vw,40px); color:#FF8A3D; text-align:center; padding: 0 20px; box-sizing: border-box">'+esc(e.name)+'</div>';
+    return '<div style="flex: none; width: var(--cw); min-width: 280px; scroll-snap-align: start; background: #15171B; border: 1px solid #FF8A3D; border-radius: 24px; padding: 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">'+
+      '<div style="position: relative">'+img+'<span style="position: absolute; left: 14px; top: 14px; background: #FF8A3D; color: #0E0F12; font-family: Unbounded, sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 0.04em; padding: 8px 12px; border-radius: 8px; transform: rotate(-5deg); box-shadow: 4px 5px 0 rgba(0,0,0,0.55)">'+t[0]+'</span></div>'+
+      '<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 4px 10px 8px"><div style="display: flex; flex-direction: column; gap: 4px">'+
+      '<span style="font-size: 13px; font-weight: 600; color: #A1A1AA">'+esc(dt(e.date,e.time))+'</span>'+
+      '<span style="font-family: Unbounded, sans-serif; font-weight: 700; font-size: 26px">'+esc(e.name)+'</span>'+
+      (e.cap?'<span style="color: #FFB27A; font-weight: 600; font-size: 14px">'+(e.full?t[2]:t[3]+left)+'</span>':'')+'</div>'+
+      (e.full?'':'<a href="'+esc(href)+'" style="display: inline-flex; align-items: center; height: 48px; padding: 0 22px; border-radius: 14px; background: #FF8A3D; color: #0E0F12; text-decoration: none; font-weight: 700; font-size: 15px">'+t[1]+'</a>')+'</div></div>'; }
+  function draw(){ box.innerHTML=list.map(card).join(''); var r=box.closest('[data-rail]'); if(r) r.scrollLeft=0; big(); }
+  var IMG={};
+  function big(){ list.forEach(function(e){ if(!e.img) return; var put=function(){ var g=box.querySelector('img[data-ev="'+e.id+'"]'); if(g&&IMG[e.id]) g.src=IMG[e.id]; };
+    if(IMG[e.id]) return put(); if(IMG[e.id]===0) return; IMG[e.id]=0;
+    fetch(API,{method:'POST',body:JSON.stringify({fn:'evInfo',args:[e.id]})}).then(function(r){ return r.json(); }).then(function(r){ var d=r&&r.ok?r.data:null; if(d&&d.img){ IMG[e.id]=d.img; put(); } }).catch(function(){}); }); }
+  try{ var c=JSON.parse(localStorage.getItem('tp_active')||'null'); if(c&&c.t>Date.now()-6*3600e3){ var td=new Date().toISOString().slice(0,10); list=c.l.filter(function(e){ return e.date>=td; }); draw(); } }catch(x){}
+  fetch(API,{method:'POST',body:JSON.stringify({fn:'evActive',args:[]})}).then(function(r){ return r.json(); }).then(function(r){ if(!r||!r.ok) return; list=r.data||[]; draw(); try{ localStorage.setItem('tp_active',JSON.stringify({t:Date.now(),l:list})); }catch(x){} }).catch(function(){});
+  document.addEventListener('tp-lang', draw);
 })();
 </script>
 </body>
