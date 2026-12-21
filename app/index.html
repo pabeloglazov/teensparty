@@ -198,6 +198,15 @@ select.inp{-webkit-appearance:none;appearance:none;padding:0 40px 0 16px;text-ov
 .evtags{display:flex;flex-wrap:wrap;gap:5px}.evtag{font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--accbg);border:1px solid var(--accbg2);color:var(--acc2);max-width:100%;overflow-wrap:anywhere;text-align:left}.evtag.g{background:var(--card2);border-color:var(--line2);color:var(--mu)}
 .evrow{padding:0;cursor:default;align-items:stretch;gap:0;overflow:hidden}.evwho{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:10px 12px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}.evwho:disabled{cursor:default}.evck{width:56px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:none;border:0;border-left:1px solid var(--line);padding:0;cursor:pointer}
 .evhd{display:flex;align-items:center;gap:10px;padding-bottom:8px;font-size:15px;font-weight:700}.evhd span{flex:1}.evhd b{font-family:Unbounded,sans-serif;color:var(--acc)}.evln{display:flex;align-items:baseline;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.evln span{flex:0 1 44%;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.evln b{flex:1;color:var(--acc2);font-weight:600;text-align:right;line-height:1.35;overflow-wrap:anywhere}
+.lmw{position:relative;display:inline-flex}.lmb.on{border-color:var(--acc);background:var(--accbg)}.dots3{display:flex;gap:3px}.dots3 i{width:4px;height:4px;border-radius:50%;background:#E6E8EE}.lmb.on .dots3 i{background:var(--acc)}
+.lmbd{position:fixed;inset:0;background:transparent;border:0;z-index:40;cursor:default}
+.lmm{position:absolute;right:0;top:46px;width:300px;max-width:calc(100vw - 32px);background:#1D2026;border:1px solid var(--line2);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.6);padding:8px;z-index:41;display:flex;flex-direction:column}
+.lml{font-size:11px;letter-spacing:.08em;color:var(--mu2);padding:6px 10px 4px;font-weight:700}.lms{height:1px;background:var(--line2);margin:6px 4px}
+.lmi{display:flex;align-items:center;gap:12px;padding:11px 10px;border-radius:10px;font:inherit;font-size:15px;font-weight:500;color:var(--tx);background:none;border:0;text-align:left;cursor:pointer;width:100%}
+.lmap{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:2px 0 4px}.lma{display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;font-size:11.5px;color:var(--tx2);background:none;border:0;padding:6px 0;border-radius:10px;cursor:pointer}
+.lmic{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#fff;flex-shrink:0}
+.lmpre{background:var(--bg);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.55;color:var(--tx2);white-space:pre-wrap;word-break:break-word;margin:0;max-height:260px;overflow:auto}
+@media (hover:hover){.lmi:hover,.lma:hover{background:rgba(255,255,255,.05)}}
 .evcopy{width:40px;height:40px;border-radius:12px;border:1px solid var(--line2);background:var(--card2);display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:0}
 .evcnt{display:flex;height:48px;border:1px solid var(--line2);border-radius:14px;overflow:hidden;background:transparent;padding:0;flex-shrink:0}.evcnt span{min-width:78px;padding:0 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:100%}.evcnt span+span{border-left:1px solid var(--line2)}.evcnt b{font-family:Unbounded,sans-serif;font-size:15px}.evcnt i{font-style:normal;font-size:10.5px;font-weight:600;color:var(--mu)}.evcnt .a{background:var(--accbg)}.evcnt .a b{color:var(--acc)}.evcnt .z b{color:#5F626B}
 /* отклик на наведение мышки (только там, где есть мышь) */
@@ -1110,6 +1119,44 @@ function evListText(o) {
   const head = { reg: tr('записались', 'signed up'), came: tr('пришли', 'came'), no: tr('записались, но не пришли', 'signed up but did not come') }[d.tab];
   return [e.name + ' — ' + head + ' (' + d.ids.length + '):'].concat(d.ids.map(id => { const t = T(id); return d.nm(id) + (t.phone ? ' — ' + t.phone : t.pPhone ? ' — ' + tr('родитель ', 'parent ') + t.pPhone : ''); })).join('\n');
 }
+// ---------- «···» у списка события: скопировать в нужном виде или отправить в мессенджер ----------
+function evListFmt(o, f) {
+  const d = evRegData(o), e = d.e, T = id => IDX.teen[id] || {};
+  if (o.view === 'ans' && d.tab === 'reg') return { text: evListText(o), n: d.reg.length };
+  const head = { reg: tr('Записались', 'Signed up'), came: tr('Пришли', 'Came'), no: tr('Записались, но не пришли', 'Signed up, did not come') }[d.tab];
+  const dt = String(e.date || '').split('-'), when = dt.length === 3 ? dt[2] + '.' + dt[1] : '';
+  const ph = t => t.phone ? t.phone : t.pPhone ? t.pPhone + ' (' + tr('родитель', 'parent') + ')' : '';
+  const ids = d.ids, title = e.name + (when ? ' · ' + when : '') + '\n' + head + ' — ' + ids.length + '\n\n';
+  if (f === 'phones') { const seen = {}, out = []; ids.forEach(id => { const t = T(id), p = String(t.phone || t.pPhone || '').trim(); if (p && !seen[p]) { seen[p] = 1; out.push(p); } }); return { text: out.join('\n'), n: out.length, unit: 'ph' }; }
+  if (f === 'table') { const rows = [[tr('Имя', 'First'), tr('Фамилия', 'Last'), tr('Телефон', 'Phone'), tr('Родитель', 'Parent'), tr('Телефон родителя', 'Parent phone'), tr('Пришёл', 'Came')].join('\t')]
+    .concat(ids.map(id => { const t = T(id), nm = d.nm(id).split(' '); return [t.first || nm[0] || '', t.last || nm.slice(1).join(' '), t.phone || '', [t.pFirst, t.pLast].filter(Boolean).join(' '), t.pPhone || '', d.cameIds[id] ? tr('да', 'yes') : ''].map(v => String(v).replace(/[\t\n]/g, ' ')).join('\t'); }));
+    return { text: rows.join('\n'), n: ids.length }; }
+  const lines = ids.map((id, i) => (i + 1) + '. ' + d.nm(id) + (f === 'withph' && ph(T(id)) ? ' — ' + ph(T(id)) : ''));
+  return { text: title + lines.join('\n'), n: ids.length };
+}
+function evLmMenu(o, d, view) {
+  const ans = view === 'ans' && d.tab === 'reg', head = ans ? tr('ОТВЕТЫ', 'ANSWERS') : { reg: tr('ЗАПИСАЛИСЬ', 'SIGNED UP'), came: tr('ПРИШЛИ', 'CAME'), no: tr('НЕ ПРИШЛИ', 'DID NOT COME') }[d.tab];
+  const it = (f, icon, l) => `<button type="button" class="lmi" data-a="evLc" data-x="${f}">${svg(icon, '#E6E8EE', 17, 2)}<span>${l}</span></button>`;
+  const ap = (k, bg, g, l) => `<button type="button" class="lma" data-a="${k === 'more' ? 'evSendMoreNow' : 'evSend'}" data-x="${k}"><span class="lmic" style="background:${bg}">${g}</span><span>${l}</span></button>`;
+  return `<button class="lmbd" data-a="evLmOff" aria-label="${tr('Закрыть', 'Close')}"></button><div class="lmm" role="menu">
+    <div class="lml">${tr('СКОПИРОВАТЬ', 'COPY')} «${head}» · ${ans ? d.reg.length : d.ids.length}</div>
+    ${ans ? it('names', EIC.copy, tr('Ответы текстом', 'Answers as text')) : it('names', EIC.copy, tr('Имена', 'Names')) + it('withph', 'M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z', tr('Имена и телефоны', 'Names and phones')) + it('phones', 'M4 9h16M4 15h16M10 3 8 21M16 3l-2 18', tr('Только телефоны', 'Phones only')) + it('table', 'M3 3h18v18H3zM3 9h18M3 15h18M9 3v18', tr('Для Google Таблицы', 'For Google Sheets'))}
+    <div class="lms"></div><div class="lml">${tr('ОТПРАВИТЬ СПИСОК', 'SEND THE LIST')}</div>
+    <div class="lmap">${ap('sms', '#34C759', '💬', tr('Сообщения', 'Messages'))}${ap('tg', '#2AABEE', '✈', 'Telegram')}${ap('wa', '#25D366', 'W', 'WhatsApp')}${ap('more', 'var(--line3)', '···', tr('Ещё', 'More'))}</div></div>`;
+}
+function evSendSheet(o, d) {
+  const app = o.send, f = o.sf || 'names', ans = o.view === 'ans' && d.tab === 'reg', r = evListFmt(o, ans ? 'names' : f), e = d.e;
+  const A = { sms: [tr('Сообщения', 'Messages'), '#34C759', '💬'], tg: ['Telegram', '#2AABEE', '✈'], wa: ['WhatsApp', '#25D366', 'W'] }[app] || ['', '', ''];
+  const enc = encodeURIComponent(r.text), ios = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+  const href = app === 'sms' ? 'sms:' + (ios ? '&' : '?') + 'body=' + enc : app === 'tg' ? 'https://t.me/share/url?url=' + encodeURIComponent(evUrl(e.id)) + '&text=' + enc : 'https://wa.me/?text=' + enc;
+  const ls = r.text.split('\n'), prev = ls.slice(0, 9).join('\n') + (ls.length > 9 ? '\n… ' + tr('ещё ', 'more: ') + (ls.length - 9) : '');
+  const chip = (k, l) => `<button class="chip ${f === k ? 'on' : ''}" data-a="evSf" data-x="${k}">${l}</button>`;
+  return sheet(tr('Отправить в ', 'Send to ') + A[0], `
+    ${ans ? '' : `<div class="sm mut">${tr('Что отправить', 'What to send')}</div><div style="display:flex;gap:6px;flex-wrap:wrap">${chip('names', tr('Имена', 'Names'))}${chip('withph', tr('С телефонами', 'With phones'))}${chip('table', tr('Для таблицы', 'For a sheet'))}</div>`}
+    <pre class="lmpre">${esc(prev)}</pre>
+    <div class="xs mut" style="line-height:1.5">${tr('Откроется ', 'Opens ') + A[0] + tr(' с готовым текстом — останется выбрать чат и нажать «Отправить».', ' with the text ready — just pick the chat and tap Send.')}</div>`,
+    `<a class="btn" href="${esc(href)}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none"><span class="lmic" style="background:${A[1]};width:26px;height:26px;font-size:13px;border-radius:8px">${A[2]}</span>${tr('Выбрать чат в ', 'Pick a chat in ') + A[0]}</a>`);
+}
 function evRegsOverlay(o) {
   if (!evById(o.id)) return '';
   const d = evRegData(o), e = d.e, { rg, byId, fut, cameIds, nm, tab } = d, view = o.view === 'ans' && tab !== 'reg' ? 'list' : o.view || 'list';
@@ -1130,10 +1177,10 @@ function evRegsOverlay(o) {
   return full(esc(e.name), `
     <div class="xs mut">${esc(evDate(e.date))} ${String(e.date || '').slice(0, 4)}${e.time ? ' · ' + esc(t12(e.time)) : ''}</div>
     <div class="evtiles">${tiles.map(t => `<button class="${tab === t[0] ? 'on' : ''} ${t[1] === '—' ? 'z' : ''}" data-a="evTab" data-x="${t[0]}" aria-pressed="${tab === t[0]}"><b>${t[1]}</b><span>${t[2]}</span>${t[3] ? `<i>${t[3]}</i>` : ''}</button>`).join('')}</div>
-    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${chips.map(c => `<button class="chip ${view === c[0] ? 'on' : ''}" data-a="evView" data-x="${c[0]}">${c[1]}</button>`).join('')}<span style="flex:1"></span>${d.ids.length ? `<button class="evcopy" data-a="evListCopy" title="${tr('Скопировать список', 'Copy the list')}" aria-label="${tr('Скопировать список', 'Copy the list')}">${svg(EIC.copy, '#E6E8EE', 18, 2)}</button>` : ''}</div>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${chips.map(c => `<button class="chip ${view === c[0] ? 'on' : ''}" data-a="evView" data-x="${c[0]}">${c[1]}</button>`).join('')}<span style="flex:1"></span>${d.ids.length || view === 'ans' ? `<span class="lmw"><button class="evcopy lmb ${o.lm ? 'on' : ''}" data-a="evLm" title="${tr('Скопировать или отправить', 'Copy or send')}" aria-label="${tr('Скопировать или отправить список', 'Copy or send the list')}" aria-expanded="${!!o.lm}"><span class="dots3"><i></i><i></i><i></i></span></button>${o.lm ? evLmMenu(o, d, view) : ''}</span>` : ''}</div>
     ${view === 'ans' ? ans() : `<div style="display:flex;flex-direction:column;gap:6px">${d.ids.map(row).join('') || `<div class="empty">${tab !== 'came' && !fut && !rg.length ? (e.reg ? tr('Для этого события сохранилось только число записавшихся, без имён.', 'Only the number of sign-ups was kept for this event, without names.') : tr('На это событие никто не записывался.', 'Nobody signed up for this event.')) : tab !== 'reg' && fut ? esc(evSoon(e)) : tr('Здесь пока никого', 'Nobody here yet')}</div>`}</div>`}
     <div class="xs mut" style="line-height:1.45">${!canMark() || view === 'ans' ? '' : fut ? esc(evSoon(e)) : tab === 'no' ? tr('Имя открывает профиль. Кружок справа — отметить, если человек всё-таки был.', 'The name opens the profile. The circle on the right marks them as present.') : tr('Имя открывает профиль. Кружок справа — отметка «пришёл», та же, что на вкладке «Отметка».', 'The name opens the profile. The circle on the right is the same “present” mark as on the Check-in tab.')}</div>`,
-    `<div style="display:flex;flex-direction:column;gap:8px">${canMark() && !fut ? `<button class="btn" data-a="evMark" data-x="${e.id}">${tr('Отметить тех, кто не записывался', 'Mark people who did not sign up')}</button>` : ''}${canEv() ? `<button class="btn2" data-a="evShareOpen" data-x="${e.id}">${tr('Ссылка и QR', 'Link and QR')}</button>` : ''}</div>`) + (o.fr && byId[o.fr] ? frSheet(o, d) : '');
+    `<div style="display:flex;flex-direction:column;gap:8px">${canMark() && !fut ? `<button class="btn" data-a="evMark" data-x="${e.id}">${tr('Отметить тех, кто не записывался', 'Mark people who did not sign up')}</button>` : ''}${canEv() ? `<button class="btn2" data-a="evShareOpen" data-x="${e.id}">${tr('Ссылка и QR', 'Link and QR')}</button>` : ''}</div>`) + (o.fr && byId[o.fr] ? frSheet(o, d) : '') + (o.send ? evSendSheet(o, d) : '');
 }
 // ---------- «Позвать друга»: кто записался по ссылке подростка ----------
 async function evFrSet(tid, by) {
@@ -1525,7 +1572,7 @@ const H = {
   // навигация
   tab(x) { S.tab = x; S.more = 'root'; S.ov = null; render(); if (x === 'mark') syncMarks(); },
   moreRoot() { S.more = 'root'; render(); }, goGroups() { S.tab = 'groups'; S.more = 'root'; render(); }, goTasks() { S.more = 'tasks'; render(); }, goRules() { S.more = 'rules'; render(); }, goAccess() { S.more = 'access'; render(); }, goQR() { S.more = 'qr'; render(); },
-  close() { if (S.ov && S.ov.type === 'evRegs' && S.ov.fr) { if (S.ov.pick) S.ov.pick = 0; else S.ov.fr = null; return rerender(); } if (S.ov && S.ov.type === 'ageDyn' && S.ov.age != null) { S.ov.age = null; return rerender(); } if (S.ov && S.ov.type === 'prof' && S.ov.menu) { S.ov.menu = null; return rerender(); } if (S.ov && S.ov.type === 'gone' && S.ov.pid) { S.ov.pid = null; return rerender(); } if (S.ov && S.ov.type === 'log' && S.ov.sel != null) { S.ov.sel = null; return rerender(); } if (S.ov && S.ov.type === 'prof' && S.ov.ret && evById(S.ov.ret.id)) { S.ov = S.ov.ret; return rerender(); } S.ov = null; rerender(); },
+  close() { if (S.ov && S.ov.type === 'evRegs' && (S.ov.send || S.ov.lm)) { S.ov.send = null; S.ov.lm = 0; return rerender(); } if (S.ov && S.ov.type === 'evRegs' && S.ov.fr) { if (S.ov.pick) S.ov.pick = 0; else S.ov.fr = null; return rerender(); } if (S.ov && S.ov.type === 'ageDyn' && S.ov.age != null) { S.ov.age = null; return rerender(); } if (S.ov && S.ov.type === 'prof' && S.ov.menu) { S.ov.menu = null; return rerender(); } if (S.ov && S.ov.type === 'gone' && S.ov.pid) { S.ov.pid = null; return rerender(); } if (S.ov && S.ov.type === 'log' && S.ov.sel != null) { S.ov.sel = null; return rerender(); } if (S.ov && S.ov.type === 'prof' && S.ov.ret && evById(S.ov.ret.id)) { S.ov = S.ov.ret; return rerender(); } S.ov = null; rerender(); },
   ovToggle(x) { S.ov[x] = !S.ov[x]; rerender(); },
   async teenCode() { const ov = S.ov; try { const r = await api('teenCode', { teenId: ov.id }); if (S.ov === ov) { ov.code = r.code; rerender(); } } catch (e) { toast(errText(e)); } },
   sameAddr() { syncForm(); const ov = S.ov, F = ov.f; if (!ov.sameAddr) { if (!String(F.addr || '').trim()) return toast(tr('Сначала введите адрес подростка', 'Enter the teen’s address first')); ov.sameAddr = true; F.pAddr = F.addr; } else { ov.sameAddr = false; F.pAddr = ''; } rerender(); },
@@ -1721,6 +1768,14 @@ const H = {
   evFrLink(x) { S.ov.pick = 0; evFrSet(x, S.ov.fr); },
   evFrUnlink(x) { evFrSet(x, ''); },
   evListCopy() { copy(evListText(S.ov)); },
+  evLm() { S.ov.lm = S.ov.lm ? 0 : 1; rerender(); },
+  evLmOff() { S.ov.lm = 0; rerender(); },
+  evLc(f) { const o = S.ov, r = evListFmt(o, f); S.ov.lm = 0; try { localStorage.setItem('sol_lfmt', f); } catch (_) {} rerender(); copy(r.text); },
+  evSend(app) { S.ov.lm = 0; let f = 'names'; try { f = localStorage.getItem('sol_lfmt') || 'names'; } catch (_) {} if (f === 'phones') f = 'withph'; S.ov.send = app; S.ov.sf = ['names', 'withph', 'table'].indexOf(f) >= 0 ? f : 'names'; rerender(); },
+  evSf(f) { S.ov.sf = f; rerender(); },
+  async evSendMore() { const r = evListFmt(S.ov, S.ov.sf || 'names'); if (navigator.share) { try { await navigator.share({ text: r.text }); } catch (_) {} } else copy(r.text); },
+  async evSendMoreNow() { S.ov.lm = 0; rerender(); let f = 'names'; try { f = localStorage.getItem('sol_lfmt') || 'names'; } catch (_) {} const r = evListFmt(S.ov, f === 'phones' ? 'withph' : f); if (navigator.share) { try { await navigator.share({ text: r.text }); } catch (_) {} } else copy(r.text); },
+  evSendGo() { S.ov.send = null; setTimeout(rerender, 400); },
   evShareOpen(id) { S.ov = { type: 'evShare', id }; rerender(); evLoadImg(id); },
   async evFormBtn(id) { const e = evById(id); if (!e) return; if (!e.open) { try { await api('editEvent', { id, name: e.name, date: e.date, open: true, askFriend: true }); e.open = true; e.askFriend = true; toast(tr('Регистрация открыта — отправь ссылку или QR', 'Registration is open — send the link or QR')); } catch (err) { return toast(errText(err)); } } H.evShareOpen(id); },
   evOpenReg(id) { H.evFormBtn(id); },
