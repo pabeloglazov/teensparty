@@ -199,6 +199,7 @@ select.inp{-webkit-appearance:none;appearance:none;padding:0 40px 0 16px;text-ov
 .evrow{padding:0;cursor:default;align-items:stretch;gap:0;overflow:hidden}.evwho{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:10px 12px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}.evwho:disabled{cursor:default}.evck{width:56px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:none;border:0;border-left:1px solid var(--line);padding:0;cursor:pointer}
 .evhd{display:flex;align-items:center;gap:10px;padding-bottom:8px;font-size:15px;font-weight:700}.evhd span{flex:1}.evhd b{font-family:Unbounded,sans-serif;color:var(--acc)}.evln{display:flex;align-items:baseline;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.evln span{flex:0 1 44%;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.evln b{flex:1;color:var(--acc2);font-weight:600;text-align:right;line-height:1.35;overflow-wrap:anywhere}
 .lmw{position:relative;display:inline-flex}.lmb.on{border-color:var(--acc);background:var(--accbg)}.dots3{display:flex;gap:3px}.dots3 i{width:4px;height:4px;border-radius:50%;background:#E6E8EE}.lmb.on .dots3 i{background:var(--acc)}
+.lmhl{color:var(--acc2)}.mvo{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;border:1px solid var(--line2);background:var(--card2);color:var(--tx);font:inherit;text-align:left;cursor:pointer;width:100%}.mvo>span{display:flex;flex-direction:column;gap:2px}.mvo b{font-size:15px;font-weight:600}.mvo i{width:20px;height:20px;border-radius:50%;border:2px solid var(--line3);flex-shrink:0}.mvo.on{border-color:var(--acc);background:var(--accbg)}.mvo.on i{border:6px solid var(--acc)}
 .lmbd{position:fixed;inset:0;background:transparent;border:0;z-index:40;cursor:default}
 .lmm{position:absolute;right:0;top:46px;width:300px;max-width:calc(100vw - 32px);background:#1D2026;border:1px solid var(--line2);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.6);padding:8px;z-index:41;display:flex;flex-direction:column}
 .lml{font-size:11px;letter-spacing:.08em;color:var(--mu2);padding:6px 10px 4px;font-weight:700}.lms{height:1px;background:var(--line2);margin:6px 4px}
@@ -1141,6 +1142,7 @@ function evLmMenu(o, d, view) {
   return `<button class="lmbd" data-a="evLmOff" aria-label="${tr('Закрыть', 'Close')}"></button><div class="lmm" role="menu">
     <div class="lml">${tr('СКОПИРОВАТЬ', 'COPY')} «${head}» · ${ans ? d.reg.length : d.ids.length}</div>
     ${ans ? it('names', EIC.copy, tr('Ответы текстом', 'Answers as text')) : it('names', EIC.copy, tr('Имена', 'Names')) + it('withph', 'M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z', tr('Имена и телефоны', 'Names and phones')) + it('phones', 'M4 9h16M4 15h16M10 3 8 21M16 3l-2 18', tr('Только телефоны', 'Phones only')) + it('table', 'M3 3h18v18H3zM3 9h18M3 15h18M9 3v18', tr('Для Google Таблицы', 'For Google Sheets'))}
+    ${!ans && canMark() && d.ids.length ? `<div class="lms"></div><button type="button" class="lmi lmhl" data-a="evMvOpen">${svg('M7 7h13l-3-3M17 17H4l3 3', 'var(--acc2)', 17, 2)}<span>${tr('Отметить на другой встрече', 'Mark at another meeting')}</span></button>` : ''}
     <div class="lms"></div><div class="lml">${tr('ОТПРАВИТЬ СПИСОК', 'SEND THE LIST')}</div>
     <div class="lmap">${ap('sms', '#34C759', '💬', tr('Сообщения', 'Messages'))}${ap('tg', '#2AABEE', '✈', 'Telegram')}${ap('wa', '#25D366', 'W', 'WhatsApp')}${ap('more', 'var(--line3)', '···', tr('Ещё', 'More'))}</div></div>`;
 }
@@ -1156,6 +1158,19 @@ function evSendSheet(o, d) {
     <pre class="lmpre">${esc(prev)}</pre>
     <div class="xs mut" style="line-height:1.5">${tr('Откроется ', 'Opens ') + A[0] + tr(' с готовым текстом — останется выбрать чат и нажать «Отправить».', ' with the text ready — just pick the chat and tap Send.')}</div>`,
     `<a class="btn" href="${esc(href)}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none"><span class="lmic" style="background:${A[1]};width:26px;height:26px;font-size:13px;border-radius:8px">${A[2]}</span>${tr('Выбрать чат в ', 'Pick a chat in ') + A[0]}</a>`);
+}
+function evMvSheet(o, d) {
+  const mv = o.mv, e = d.e, opts = SVCS().map(x => ['service', x.id, x.name, x.pl + (x.time ? ' · ' + t12(x.time) : '')]).concat(visibleGroups().map(g => ['group', g.id, g.name, DLONG()[g.day] + (g.time ? ' · ' + t12(g.time) : '')]));
+  const head = { reg: tr('записались на ', 'signed up for '), came: tr('пришли на ', 'came to '), no: tr('записались, но не пришли на ', 'signed up but missed ') }[d.tab];
+  const already = d.ids.filter(id => has(mv.date, mv.k, mv.m, id)).length, todo = d.ids.length - already, nm = meetName(mv.k, mv.m), off = offOf({ date: mv.date, kind: mv.k, meetId: mv.m });
+  const opt = x => `<button type="button" class="mvo ${mv.k === x[0] && mv.m === x[1] ? 'on' : ''}" data-a="evMvPick" data-x="${x[0]}:${esc(x[1])}"><i></i><span><b>${esc(x[2])}</b><span class="xs mut">${esc(x[3])}</span></span></button>`;
+  return sheet(tr('Отметить на другой встрече', 'Mark at another meeting'), `
+    <div class="sm mut">${d.ids.length} ${tr('чел. — ', 'people — ') + head + esc(e.name)}</div>
+    <div class="sec">${tr('ВСТРЕЧА', 'MEETING')}</div><div style="display:flex;flex-direction:column;gap:8px">${opts.map(opt).join('')}</div>
+    <div class="sec">${tr('ДАТА', 'DATE')}</div>
+    <input class="inp" type="date" value="${mv.date}" max="${D.today}" onchange="H.evMvDate(this.value)" ${mv.busy ? 'disabled' : ''}>
+    <div class="card" style="padding:12px 14px;font-size:14px;line-height:1.55">${off ? `<span style="color:var(--red)">${tr('В этот день встреча отменена — отметить нельзя.', 'This meeting was cancelled that day — cannot mark.')}</span>` : `${tr('Будут отмечены', 'Will be marked')}: <b>${todo}</b> ${tr('на ', 'at ') + esc(nm)} · ${esc(evDate(mv.date))}.${already ? '<br>' + already + tr(' уже отмечены там — их не трогаем.', ' are already marked there — left as is.') : ''}<br><span class="mut">${tr('На «', 'Marks on “') + esc(e.name) + tr('» отметки останутся.', '” stay.')}</span>`}</div>`,
+    `<button class="btn" id="mvprog" data-a="evMvGo" ${off || !todo || mv.busy ? 'disabled' : ''}>${mv.busy ? tr('Отмечаем… ', 'Marking… ') + (mv.done || 0) + ' / ' + todo : todo ? tr('Отметить ', 'Mark ') + todo + tr(' на ', ' at ') + esc(nm) : tr('Все уже отмечены', 'Everyone is already marked')}</button>`);
 }
 function evRegsOverlay(o) {
   if (!evById(o.id)) return '';
@@ -1180,7 +1195,7 @@ function evRegsOverlay(o) {
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${chips.map(c => `<button class="chip ${view === c[0] ? 'on' : ''}" data-a="evView" data-x="${c[0]}">${c[1]}</button>`).join('')}<span style="flex:1"></span>${d.ids.length || view === 'ans' ? `<span class="lmw"><button class="evcopy lmb ${o.lm ? 'on' : ''}" data-a="evLm" title="${tr('Скопировать или отправить', 'Copy or send')}" aria-label="${tr('Скопировать или отправить список', 'Copy or send the list')}" aria-expanded="${!!o.lm}"><span class="dots3"><i></i><i></i><i></i></span></button>${o.lm ? evLmMenu(o, d, view) : ''}</span>` : ''}</div>
     ${view === 'ans' ? ans() : `<div style="display:flex;flex-direction:column;gap:6px">${d.ids.map(row).join('') || `<div class="empty">${tab !== 'came' && !fut && !rg.length ? (e.reg ? tr('Для этого события сохранилось только число записавшихся, без имён.', 'Only the number of sign-ups was kept for this event, without names.') : tr('На это событие никто не записывался.', 'Nobody signed up for this event.')) : tab !== 'reg' && fut ? esc(evSoon(e)) : tr('Здесь пока никого', 'Nobody here yet')}</div>`}</div>`}
     <div class="xs mut" style="line-height:1.45">${!canMark() || view === 'ans' ? '' : fut ? esc(evSoon(e)) : tab === 'no' ? tr('Имя открывает профиль. Кружок справа — отметить, если человек всё-таки был.', 'The name opens the profile. The circle on the right marks them as present.') : tr('Имя открывает профиль. Кружок справа — отметка «пришёл», та же, что на вкладке «Отметка».', 'The name opens the profile. The circle on the right is the same “present” mark as on the Check-in tab.')}</div>`,
-    `<div style="display:flex;flex-direction:column;gap:8px">${canMark() && !fut ? `<button class="btn" data-a="evMark" data-x="${e.id}">${tr('Отметить тех, кто не записывался', 'Mark people who did not sign up')}</button>` : ''}${canEv() ? `<button class="btn2" data-a="evShareOpen" data-x="${e.id}">${tr('Ссылка и QR', 'Link and QR')}</button>` : ''}</div>`) + (o.fr && byId[o.fr] ? frSheet(o, d) : '') + (o.send ? evSendSheet(o, d) : '');
+    `<div style="display:flex;flex-direction:column;gap:8px">${canMark() && !fut ? `<button class="btn" data-a="evMark" data-x="${e.id}">${tr('Отметить тех, кто не записывался', 'Mark people who did not sign up')}</button>` : ''}${canEv() ? `<button class="btn2" data-a="evShareOpen" data-x="${e.id}">${tr('Ссылка и QR', 'Link and QR')}</button>` : ''}</div>`) + (o.fr && byId[o.fr] ? frSheet(o, d) : '') + (o.send ? evSendSheet(o, d) : '') + (o.mv ? evMvSheet(o, d) : '');
 }
 // ---------- «Позвать друга»: кто записался по ссылке подростка ----------
 async function evFrSet(tid, by) {
@@ -1572,7 +1587,7 @@ const H = {
   // навигация
   tab(x) { S.tab = x; S.more = 'root'; S.ov = null; render(); if (x === 'mark') syncMarks(); },
   moreRoot() { S.more = 'root'; render(); }, goGroups() { S.tab = 'groups'; S.more = 'root'; render(); }, goTasks() { S.more = 'tasks'; render(); }, goRules() { S.more = 'rules'; render(); }, goAccess() { S.more = 'access'; render(); }, goQR() { S.more = 'qr'; render(); },
-  close() { if (S.ov && S.ov.type === 'evRegs' && (S.ov.send || S.ov.lm)) { S.ov.send = null; S.ov.lm = 0; return rerender(); } if (S.ov && S.ov.type === 'evRegs' && S.ov.fr) { if (S.ov.pick) S.ov.pick = 0; else S.ov.fr = null; return rerender(); } if (S.ov && S.ov.type === 'ageDyn' && S.ov.age != null) { S.ov.age = null; return rerender(); } if (S.ov && S.ov.type === 'prof' && S.ov.menu) { S.ov.menu = null; return rerender(); } if (S.ov && S.ov.type === 'gone' && S.ov.pid) { S.ov.pid = null; return rerender(); } if (S.ov && S.ov.type === 'log' && S.ov.sel != null) { S.ov.sel = null; return rerender(); } if (S.ov && S.ov.type === 'prof' && S.ov.ret && evById(S.ov.ret.id)) { S.ov = S.ov.ret; return rerender(); } S.ov = null; rerender(); },
+  close() { if (S.ov && S.ov.type === 'evRegs' && (S.ov.send || S.ov.lm || S.ov.mv)) { if (S.ov.mv && S.ov.mv.busy) return; S.ov.send = null; S.ov.lm = 0; S.ov.mv = null; return rerender(); } if (S.ov && S.ov.type === 'evRegs' && S.ov.fr) { if (S.ov.pick) S.ov.pick = 0; else S.ov.fr = null; return rerender(); } if (S.ov && S.ov.type === 'ageDyn' && S.ov.age != null) { S.ov.age = null; return rerender(); } if (S.ov && S.ov.type === 'prof' && S.ov.menu) { S.ov.menu = null; return rerender(); } if (S.ov && S.ov.type === 'gone' && S.ov.pid) { S.ov.pid = null; return rerender(); } if (S.ov && S.ov.type === 'log' && S.ov.sel != null) { S.ov.sel = null; return rerender(); } if (S.ov && S.ov.type === 'prof' && S.ov.ret && evById(S.ov.ret.id)) { S.ov = S.ov.ret; return rerender(); } S.ov = null; rerender(); },
   ovToggle(x) { S.ov[x] = !S.ov[x]; rerender(); },
   async teenCode() { const ov = S.ov; try { const r = await api('teenCode', { teenId: ov.id }); if (S.ov === ov) { ov.code = r.code; rerender(); } } catch (e) { toast(errText(e)); } },
   sameAddr() { syncForm(); const ov = S.ov, F = ov.f; if (!ov.sameAddr) { if (!String(F.addr || '').trim()) return toast(tr('Сначала введите адрес подростка', 'Enter the teen’s address first')); ov.sameAddr = true; F.pAddr = F.addr; } else { ov.sameAddr = false; F.pAddr = ''; } rerender(); },
@@ -1768,6 +1783,18 @@ const H = {
   evFrLink(x) { S.ov.pick = 0; evFrSet(x, S.ov.fr); },
   evFrUnlink(x) { evFrSet(x, ''); },
   evListCopy() { copy(evListText(S.ov)); },
+  evMvOpen() { const e = evById(S.ov.id), sv = SVCS()[0]; S.ov.lm = 0; S.ov.mv = { k: sv ? 'service' : 'group', m: sv ? sv.id : ((visibleGroups()[0] || {}).id || ''), date: e && e.date <= D.today ? e.date : D.today }; rerender(); },
+  evMvPick(x) { const i = x.indexOf(':'); S.ov.mv.k = x.slice(0, i); S.ov.mv.m = x.slice(i + 1); rerender(); },
+  evMvDate(v) { if (/^\d{4}-\d{2}-\d{2}$/.test(v || '') && v <= D.today) { S.ov.mv.date = v; rerender(); } },
+  async evMvGo() {
+    const o = S.ov, mv = o.mv; if (!mv || mv.busy) return; const d = evRegData(o), todo = d.ids.filter(id => !has(mv.date, mv.k, mv.m, id));
+    if (!todo.length) { S.ov.mv = null; rerender(); return toast(tr('Все уже отмечены', 'Everyone is already marked')); }
+    mv.busy = 1; mv.done = 0; rerender(); let ok = 0, bad = 0, i = 0;
+    const one = async () => { while (i < todo.length) { const id = todo[i++]; try { await api('mark', { date: mv.date, kind: mv.k, meetId: mv.m, teenId: id, on: true }); if (!has(mv.date, mv.k, mv.m, id)) D.att.push([mv.date, mv.k, mv.m, id]); ok++; } catch (e) { bad++; } mv.done = ok + bad; const b = document.getElementById('mvprog'); if (b) b.textContent = tr('Отмечаем… ', 'Marking… ') + mv.done + ' / ' + todo.length; } };
+    await Promise.all([one(), one(), one(), one()]); buildIdx();
+    const nm = meetName(mv.k, mv.m), dt = evDate(mv.date); S.ov.mv = null; rerender();
+    toast((bad ? tr('Отмечены ', 'Marked ') + ok + tr(', не получилось: ', ', failed: ') + bad : tr('Отмечены ', 'Marked ') + ok) + tr(' на ', ' at ') + nm + ' · ' + dt);
+  },
   evLm() { S.ov.lm = S.ov.lm ? 0 : 1; rerender(); },
   evLmOff() { S.ov.lm = 0; rerender(); },
   evLc(f) { const o = S.ov, r = evListFmt(o, f); S.ov.lm = 0; try { localStorage.setItem('sol_lfmt', f); } catch (_) {} rerender(); copy(r.text); },
