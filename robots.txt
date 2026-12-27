@@ -1,2 +1,3 @@
 User-agent: *
 Disallow: /fall26/
+Disallow: /xmas26/

@@ -42,6 +42,9 @@ a[style*="border-radius"]:active,button:active{transform:scale(.98)}
 .xban{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:28px 24px;background:#10231A;border:1px solid #1F7A46;border-radius:24px;padding:clamp(34px,5vw,56px) clamp(22px,5vw,56px) clamp(22px,4vw,40px);color:#F4F4F5!important;text-decoration:none;transition:border-color .2s ease,transform .2s ease}
 .xban:hover{border-color:#4ADE80;transform:translateY(-2px)}.xban:hover .xbtn{filter:brightness(1.1)}
 .xban .candy{position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(135deg,#EF4444 0 18px,#F4F4F5 18px 36px,#1F7A46 36px 54px)}
+.xban.love{background:#3B0A1A;border-color:#E5243B}.xban.love:hover{border-color:#FF8FA3}
+.xban.love .candy{background:repeating-linear-gradient(135deg,#E5243B 0 18px,#FFF7F9 18px 36px,#FF8FA3 36px 54px)}
+.xban.love h3 span{color:#3B0A1A}
 .xtxt{position:relative;display:flex;flex-direction:column;gap:18px;min-width:0}
 .xtag{align-self:flex-start;white-space:nowrap;background:#EF4444;color:#0E0F12;font:700 13px Unbounded,sans-serif;letter-spacing:.08em;padding:9px 16px;border-radius:999px;transform:rotate(-3deg)}
 .xban h3{margin:0;font:900 clamp(40px,7vw,96px)/.9 Unbounded,sans-serif;letter-spacing:-.03em}
@@ -110,20 +113,20 @@ a[style*="border-radius"]:active,button:active{transform:scale(.98)}
 <!-- STRIP -->
 
 
-<!-- NEXT EVENT: карточка в рождественских красках -->
+<!-- NEXT EVENT: Valentine’s -->
 <div id="events" style="max-width: 1200px; margin: 0 auto; padding: 0 24px 88px; display: flex; flex-direction: column; gap: 24px">
   <div style="display: flex; flex-direction: column; gap: 8px">
     
     <h2 style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 700; font-size: clamp(30px, 4.4vw, 52px); line-height: 1; letter-spacing: -0.02em">Скоро</h2>
   </div>
-  <a class="xban" href="/xmas26/">
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="position: absolute; left: 46%; top: 16%; width: 44px; height: 44px; color: #F4F4F5; opacity: 0.3"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"></path><path d="M12 5l-2-2M12 5l2-2M12 19l-2 2M12 19l2 2M6 8.5L3.4 9.4M6 8.5L5.4 5.8M18 15.5l2.6-.9M18 15.5l.6 2.7M6 15.5l-2.6-.9M6 15.5l-.6 2.7M18 8.5l2.6.9M18 8.5l.6-2.7"></path></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="position: absolute; left: 62%; bottom: 30%; width: 96px; height: 96px; color: #EF4444; opacity: 0.4"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"></path><path d="M12 5l-2-2M12 5l2-2M12 19l-2 2M12 19l2 2M6 8.5L3.4 9.4M6 8.5L5.4 5.8M18 15.5l2.6-.9M18 15.5l.6 2.7M6 15.5l-2.6-.9M6 15.5l-.6 2.7M18 8.5l2.6.9M18 8.5l.6-2.7"></path></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="position: absolute; left: 30%; bottom: 34%; width: 34px; height: 34px; color: #4ADE80; opacity: 0.35"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"></path><path d="M12 5l-2-2M12 5l2-2M12 19l-2 2M12 19l2 2M6 8.5L3.4 9.4M6 8.5L5.4 5.8M18 15.5l2.6-.9M18 15.5l.6 2.7M6 15.5l-2.6-.9M6 15.5l-.6 2.7M18 8.5l2.6.9M18 8.5l.6-2.7"></path></svg>
+  <a class="xban love" href="/love/">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="position: absolute; left: 46%; top: 16%; width: 44px; height: 44px; color: #F4F4F5; opacity: 0.3"><path d="M12 20.5C5 15.5 2.5 12 2.5 8.4 2.5 5.6 4.6 3.6 7.2 3.6c2 0 3.7 1.1 4.8 3 1.1-1.9 2.8-3 4.8-3 2.6 0 4.7 2 4.7 4.8 0 3.6-2.5 7.1-9.5 12.1z"></path></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="position: absolute; left: 62%; bottom: 30%; width: 96px; height: 96px; color: #EF4444; opacity: 0.4"><path d="M12 20.5C5 15.5 2.5 12 2.5 8.4 2.5 5.6 4.6 3.6 7.2 3.6c2 0 3.7 1.1 4.8 3 1.1-1.9 2.8-3 4.8-3 2.6 0 4.7 2 4.7 4.8 0 3.6-2.5 7.1-9.5 12.1z"></path></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="position: absolute; left: 30%; bottom: 34%; width: 34px; height: 34px; color: #FF8FA3; opacity: 0.35"><path d="M12 20.5C5 15.5 2.5 12 2.5 8.4 2.5 5.6 4.6 3.6 7.2 3.6c2 0 3.7 1.1 4.8 3 1.1-1.9 2.8-3 4.8-3 2.6 0 4.7 2 4.7 4.8 0 3.6-2.5 7.1-9.5 12.1z"></path></svg>
     <div class="candy" aria-hidden="true"></div>
     <div class="xtxt">
-      <span class="xtag">CHRISTMAS EDITION</span>
+      <span class="xtag">VALENTINE’S EDITION</span>
       <h3>TEENS <br class="mbr"><span>PARTY</span></h3>
     </div>
-    <div class="xcal" role="img" aria-label="December 19"><span class="m">DEC</span><span class="d">19</span></div>
+    <div class="xcal" role="img" aria-label="February 14"><span class="m">FEB</span><span class="d">14</span></div>
     <span class="xbtn">Зарегистрироваться</span>
   </a>
 </div>
@@ -167,6 +170,19 @@ a[style*="border-radius"]:active,button:active{transform:scale(.98)}
   <div class="chips" style="display: flex; flex-wrap: wrap; gap: 8px"><button type="button" class="chip" data-f="all">Все</button><button type="button" class="chip" data-f="party">Пати</button><button type="button" class="chip" data-f="trip">Выезды</button><button type="button" class="chip" data-f="meet">Встречи</button><button type="button" class="chip" data-f="holiday">Праздники</button></div>
   <div data-rail="1" style="display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding-bottom: 8px">
     <div data-cat="active" id="actEv" style="display: contents"></div>
+    <div data-cat="party" style="display: contents">
+    <div style="flex: none; width: var(--cw); min-width: 280px; scroll-snap-align: start; background: #15171B; border: 1px solid #2A2D35; border-radius: 24px; padding: 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+      <div style="position: relative"><img loading="lazy" decoding="async" src="/xmas26/p/x_5Q4A0360.webp" alt="Общее фото участников рождественской TEENS PARTY" style="display: block; width: 100%; aspect-ratio: var(--ar); object-fit: cover; object-position: center 45%; border-radius: 16px"><span style="position: absolute; left: 14px; top: 14px; background: #FF8A3D; color: #0E0F12; font-family: Unbounded, sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 0.04em; padding: 8px 12px; border-radius: 8px; transform: rotate(-5deg); box-shadow: 4px 5px 0 rgba(0,0,0,0.55)">УЖЕ ПРОШЛО</span></div>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 4px 10px 8px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 13px; font-weight: 600; color: #A1A1AA">DEC 19, 2026</span>
+          <span style="font-family: Unbounded, sans-serif; font-weight: 700; font-size: 26px">Christmas</span>
+          <span style="color: #FFB27A; font-weight: 600; font-size: 14px">Пати</span>
+        </div>
+        <a href="/xmas26/" style="display: inline-flex; align-items: center; height: 48px; padding: 0 22px; border-radius: 14px; background: #FF8A3D; color: #0E0F12; text-decoration: none; font-weight: 700; font-size: 15px">Смотреть</a>
+      </div>
+    </div>
+    </div>
     <div data-cat="holiday" style="display: contents">
     <div style="flex: none; width: var(--cw); min-width: 280px; scroll-snap-align: start; background: #15171B; border: 1px solid #2A2D35; border-radius: 24px; padding: 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
       <div style="position: relative"><img loading="lazy" decoding="async" src="/media/gingerbread/t1.webp" alt="Подростки 3:16 TEENS вместе украшают пряничные домики" style="display: block; width: 100%; aspect-ratio: var(--ar); object-fit: cover; object-position: center 62%; border-radius: 16px"><span style="position: absolute; left: 14px; top: 14px; background: #FF8A3D; color: #0E0F12; font-family: Unbounded, sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 0.04em; padding: 8px 12px; border-radius: 8px; transform: rotate(-5deg); box-shadow: 4px 5px 0 rgba(0,0,0,0.55)">УЖЕ ПРОШЛО</span></div>
@@ -219,28 +235,6 @@ a[style*="border-radius"]:active,button:active{transform:scale(.98)}
       </div>
     </div>
     </div>
-    <div data-cat="party" style="display: contents">
-    <div style="flex: none; width: var(--cw); min-width: 280px; scroll-snap-align: start; background: #15171B; border: 1px solid #2A2D35; border-radius: 24px; padding: 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
-      <div style="position: relative; overflow: hidden; box-sizing: border-box; width: 100%; aspect-ratio: var(--ar); border-radius: 16px; background: #B91C1C; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 28px 20px; text-align: center; color: #FBF7EE">
-        <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 12px; background: repeating-linear-gradient(135deg, #FBF7EE 0 14px, #B91C1C 14px 28px)"></div>
-        <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: repeating-linear-gradient(135deg, #FBF7EE 0 14px, #B91C1C 14px 28px)"></div>
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="position: absolute; left: 5%; top: 18%; width: 90px; height: 90px; color: #FBF7EE; opacity: 0.3"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"></path><path d="M12 5l-2-2M12 5l2-2M12 19l-2 2M12 19l2 2M6 8.5L3.4 9.4M6 8.5L5.4 5.8M18 15.5l2.6-.9M18 15.5l.6 2.7M6 15.5l-2.6-.9M6 15.5l-.6 2.7M18 8.5l2.6.9M18 8.5l.6-2.7"></path></svg>
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="position: absolute; right: 6%; bottom: 14%; width: 130px; height: 130px; color: #FBF7EE; opacity: 0.22"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"></path><path d="M12 5l-2-2M12 5l2-2M12 19l-2 2M12 19l2 2M6 8.5L3.4 9.4M6 8.5L5.4 5.8M18 15.5l2.6-.9M18 15.5l.6 2.7M6 15.5l-2.6-.9M6 15.5l-.6 2.7M18 8.5l2.6.9M18 8.5l.6-2.7"></path></svg>
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="position: absolute; right: 30%; top: 16%; width: 40px; height: 40px; color: #FBF7EE; opacity: 0.45"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"></path><path d="M12 5l-2-2M12 5l2-2M12 19l-2 2M12 19l2 2M6 8.5L3.4 9.4M6 8.5L5.4 5.8M18 15.5l2.6-.9M18 15.5l.6 2.7M6 15.5l-2.6-.9M6 15.5l-.6 2.7M18 8.5l2.6.9M18 8.5l.6-2.7"></path></svg>
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="position: absolute; left: 28%; bottom: 16%; width: 54px; height: 54px; color: #FBF7EE; opacity: 0.35"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"></path><path d="M12 5l-2-2M12 5l2-2M12 19l-2 2M12 19l2 2M6 8.5L3.4 9.4M6 8.5L5.4 5.8M18 15.5l2.6-.9M18 15.5l.6 2.7M6 15.5l-2.6-.9M6 15.5l-.6 2.7M18 8.5l2.6.9M18 8.5l.6-2.7"></path></svg>
-        <span style="position: relative; font-family: Unbounded, sans-serif; font-weight: 900; font-size: clamp(28px, 4vw, 52px); line-height: 0.95; letter-spacing: -0.03em">MERRY CHRISTMAS</span>
-        <span style="position: relative; font-weight: 600; font-size: 15px">Фото появятся здесь после пати</span>
-      </div>
-      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 4px 10px 8px">
-        <div style="display: flex; flex-direction: column; gap: 4px">
-          <span style="font-size: 13px; font-weight: 600; color: #A1A1AA">DEC 19, 2026</span>
-          <span style="font-family: Unbounded, sans-serif; font-weight: 700; font-size: 26px">Christmas</span>
-          <span style="color: #FFB27A; font-weight: 600; font-size: 14px">Пати</span>
-        </div>
-        <a href="/xmas26/" style="display: inline-flex; align-items: center; height: 48px; padding: 0 22px; border-radius: 14px; background: #EF4444; color: #0E0F12; text-decoration: none; font-weight: 700; font-size: 15px">Зарегистрироваться</a>
-      </div>
-    </div>
-    </div>
     <div data-cat="empty" style="display: contents">
     <div style="flex: none; width: var(--cw); min-width: 280px; min-height: 220px; box-sizing: border-box; border: 1px dashed #3A3D46; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; justify-content: center; gap: 8px">
       <span style="font-family: Unbounded, sans-serif; font-weight: 700; font-size: 20px">Пока пусто</span>
@@ -256,8 +250,34 @@ a[style*="border-radius"]:active,button:active{transform:scale(.98)}
     <h2 style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 700; font-size: clamp(30px, 4.4vw, 52px); line-height: 1; letter-spacing: -0.02em">Галерея</h2>
     <div style="display: flex; gap: 10px"><button type="button" data-move="-1" aria-label="Предыдущие фото" style="width: 52px; height: 52px; border-radius: 999px; border: 1px solid #3A3D46; background: #15171B; color: #F4F4F5; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button><button type="button" data-move="1" aria-label="Следующие фото" style="width: 52px; height: 52px; border-radius: 999px; border: 1px solid #3A3D46; background: #15171B; color: #F4F4F5; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button></div>
   </div>
-  <div class="chips" style="display: flex; flex-wrap: wrap; gap: 8px"><button type="button" class="chip" data-g="all">Все события</button><button type="button" class="chip" data-g="gb">Christmas Gingerbread</button><button type="button" class="chip" data-g="ice">Каток</button><button type="button" class="chip" data-g="tp">TEENS PARTY</button><button type="button" class="chip" data-g="st">Стенфорд</button></div>
+  <div class="chips" style="display: flex; flex-wrap: wrap; gap: 8px"><button type="button" class="chip" data-g="all">Все события</button><button type="button" class="chip" data-g="xm">Christmas</button><button type="button" class="chip" data-g="gb">Christmas Gingerbread</button><button type="button" class="chip" data-g="ice">Каток</button><button type="button" class="chip" data-g="tp">TEENS PARTY</button><button type="button" class="chip" data-g="st">Стенфорд</button></div>
   <div data-rail="1" style="display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding-bottom: 8px">
+    <div data-gcat="xm" style="display: contents">
+      <div style="flex: none; width: var(--gw); min-width: 240px; scroll-snap-align: start; position: relative; border-radius: 20px; overflow: hidden">
+        <img loading="lazy" decoding="async" src="/xmas26/t/x_5Q4A0360.webp" data-full="/xmas26/p/x_5Q4A0360.webp" alt="Общее фото участников рождественской TEENS PARTY" style="display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: center">
+        <span style="position: absolute; left: 12px; bottom: 12px; background: #0E0F12; color: #F4F4F5; font-weight: 700; font-size: 12px; padding: 7px 12px; border-radius: 999px">Christmas · DEC 19</span>
+      </div>
+      <div style="flex: none; width: var(--gw); min-width: 240px; scroll-snap-align: start; position: relative; border-radius: 20px; overflow: hidden">
+        <img loading="lazy" decoding="async" src="/xmas26/t/x_5Q4A0193.webp" data-full="/xmas26/p/x_5Q4A0193.webp" alt="" style="display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: center">
+        <span style="position: absolute; left: 12px; bottom: 12px; background: #0E0F12; color: #F4F4F5; font-weight: 700; font-size: 12px; padding: 7px 12px; border-radius: 999px">Christmas · DEC 19</span>
+      </div>
+      <div style="flex: none; width: var(--gw); min-width: 240px; scroll-snap-align: start; position: relative; border-radius: 20px; overflow: hidden">
+        <img loading="lazy" decoding="async" src="/xmas26/t/x_5Q4A0081.webp" data-full="/xmas26/p/x_5Q4A0081.webp" alt="" style="display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: center">
+        <span style="position: absolute; left: 12px; bottom: 12px; background: #0E0F12; color: #F4F4F5; font-weight: 700; font-size: 12px; padding: 7px 12px; border-radius: 999px">Christmas · DEC 19</span>
+      </div>
+      <div style="flex: none; width: var(--gw); min-width: 240px; scroll-snap-align: start; position: relative; border-radius: 20px; overflow: hidden">
+        <img loading="lazy" decoding="async" src="/xmas26/t/x_5Q4A0386.webp" data-full="/xmas26/p/x_5Q4A0386.webp" alt="" style="display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: center">
+        <span style="position: absolute; left: 12px; bottom: 12px; background: #0E0F12; color: #F4F4F5; font-weight: 700; font-size: 12px; padding: 7px 12px; border-radius: 999px">Christmas · DEC 19</span>
+      </div>
+      <div style="flex: none; width: var(--gw); min-width: 240px; scroll-snap-align: start; position: relative; border-radius: 20px; overflow: hidden">
+        <img loading="lazy" decoding="async" src="/xmas26/t/x_5Q4A0094.webp" data-full="/xmas26/p/x_5Q4A0094.webp" alt="" style="display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: center">
+        <span style="position: absolute; left: 12px; bottom: 12px; background: #0E0F12; color: #F4F4F5; font-weight: 700; font-size: 12px; padding: 7px 12px; border-radius: 999px">Christmas · DEC 19</span>
+      </div>
+      <div style="flex: none; width: var(--gw); min-width: 240px; scroll-snap-align: start; position: relative; border-radius: 20px; overflow: hidden">
+        <img loading="lazy" decoding="async" src="/xmas26/t/x_IMG_1010.webp" data-full="/xmas26/p/x_IMG_1010.webp" alt="" style="display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: center">
+        <span style="position: absolute; left: 12px; bottom: 12px; background: #0E0F12; color: #F4F4F5; font-weight: 700; font-size: 12px; padding: 7px 12px; border-radius: 999px">Christmas · DEC 19</span>
+      </div>
+    </div>
     <div data-gcat="gb" style="display: contents">
       <div style="flex: none; width: var(--gw); min-width: 240px; scroll-snap-align: start; position: relative; border-radius: 20px; overflow: hidden">
         <img loading="lazy" decoding="async" src="/media/gingerbread/t1.webp" data-full="/media/gingerbread/1.webp" alt="Подростки 3:16 TEENS вместе украшают пряничные домики" style="display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: center 45%">
@@ -404,10 +424,13 @@ a[style*="border-radius"]:active,button:active{transform:scale(.98)}
   function full(x){ return x.getAttribute('data-full')||x.currentSrc||x.src; }
   grail.addEventListener('click', function(e){ var g=e.target; if(g.tagName!=='IMG') return; var vis=$$('img',grail).filter(function(x){ return x.offsetParent!==null; }); open(vis.map(full), vis.indexOf(g)); });
   /* вся галерея TEENS PARTY: догружается по мере листания */
-  var rest=[], tpw=$$('[data-gcat="tp"]',grail).pop(), tpl=tpw.lastElementChild;
-  function more(n){ rest.splice(0,n).forEach(function(f){ var c=tpl.cloneNode(true), g=c.querySelector('img'); g.alt=''; g.src='/fall26/t/'+f+'.webp'; g.setAttribute('data-full','/fall26/p/'+f+'.webp'); tpw.appendChild(c); }); }
-  grail.addEventListener('scroll', function(){ if(rest.length && grail.scrollLeft+grail.clientWidth*3>grail.scrollWidth) more(12); }, {passive:true});
-  fetch('/fall26/photos.json').then(function(r){ return r.json(); }).then(function(d){ var have=$$('img',grail).map(function(x){ return x.getAttribute('src'); }).join(' '); rest=d.map(function(x){ return x.f; }).filter(function(f){ return have.indexOf(f)<0; }); more(12); }).catch(function(){});
+  [['tp','/fall26/'],['xm','/xmas26/']].forEach(function(S){
+    var rest=[], w=$$('[data-gcat="'+S[0]+'"]',grail).pop(), tpl=w.lastElementChild, dir=S[1];
+    function more(n){ rest.splice(0,n).forEach(function(f){ var c=tpl.cloneNode(true), g=c.querySelector('img'); g.alt=''; g.src=dir+'t/'+f+'.webp'; g.setAttribute('data-full',dir+'p/'+f+'.webp'); w.appendChild(c); }); }
+    function near(){ if(rest.length && w.style.display!=='none' && w.lastElementChild.getBoundingClientRect().left<grail.getBoundingClientRect().right+grail.clientWidth*2) more(12); }
+    grail.addEventListener('scroll', near, {passive:true});
+    fetch(dir+'photos.json').then(function(r){ return r.json(); }).then(function(d){ var have=$$('img',w).map(function(x){ return x.getAttribute('src'); }).join(' '); rest=d.map(function(x){ return x.f; }).filter(function(f){ return have.indexOf(f)<0; }); more(6); }).catch(function(){});
+  });
   lb.querySelector('.x').addEventListener('click', close); lb.querySelector('.pv').addEventListener('click', function(){ go(-1); }); lb.querySelector('.nx').addEventListener('click', function(){ go(1); });
   lb.addEventListener('click', function(e){ if(e.target===lb) close(); });
   document.addEventListener('keydown', function(e){ if(!lb.classList.contains('on')) return; if(e.key==='Escape') close(); if(e.key==='ArrowLeft') go(-1); if(e.key==='ArrowRight') go(1); });
@@ -415,7 +438,7 @@ a[style*="border-radius"]:active,button:active{transform:scale(.98)}
   lb.addEventListener('touchend', function(e){ if(x0===null) return; var dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>40 && list.length>1) go(dx<0?1:-1); x0=null; });
 })();
 
-var TR={"Подростковое служение SOL RU": ["SOL RU teens ministry", "Підліткове служіння SOL RU"], "События": ["Events", "Події"], "Встречи": ["Meetings", "Зустрічі"], "Фото": ["Photos", "Фото"], "Контакты": ["Contacts", "Контакти"], "Ближайшее событие": ["Next event", "Найближча подія"], "Наши встречи": ["Our events", "Наші зустрічі"], "Скоро": ["Coming up", "Незабаром"], "Зарегистрироваться": ["Register", "Зареєструватися"], "Каждую неделю": ["Every week", "Щотижня"], "СРЕДА": ["WEDNESDAY", "СЕРЕДА"], "ПЯТНИЦА": ["FRIDAY", "ПʼЯТНИЦЯ"], "ВОСКРЕСЕНЬЕ": ["SUNDAY", "НЕДІЛЯ"], "СРЕДА · 6:00 PM": ["WEDNESDAY · 6:00 PM", "СЕРЕДА · 6:00 PM"], "ПЯТНИЦА · 7:00 PM": ["FRIDAY · 7:00 PM", "ПʼЯТНИЦЯ · 7:00 PM"], "Позвонить лидеру": ["Call the leader", "Подзвонити лідеру"], "Написать лидеру": ["Message the leader", "Написати лідеру"], "Лидер": ["Leader", "Лідер"], "Адрес": ["Address", "Адреса"], "Написать": ["Message", "Написати"], "Позвонить": ["Call", "Подзвонити"], "Записаться": ["Sign up", "Записатися"], "Повернуть карточку обратно": ["Flip the card back", "Повернути картку назад"], "Все": ["All", "Усі"], "Пати": ["Parties", "Паті"], "Выезды": ["Trips", "Виїзди"], "Праздники": ["Holidays", "Свята"], "УЖЕ ПРОШЛО": ["ALREADY HAPPENED", "ВЖЕ МИНУЛО"], "Смотреть": ["View", "Дивитися"], "Стенфорд": ["Stanford", "Стенфорд"], "Фото появятся здесь после пати": ["Photos will show up here after the party", "Фото зʼявляться тут після паті"], "Пока пусто": ["Nothing here yet", "Поки порожньо"], "Здесь появятся фото, когда добавим первое событие в этот раздел.": ["Photos will appear here once we add the first event to this section.", "Тут зʼявляться фото, коли додамо першу подію до цього розділу."], "Галерея": ["Gallery", "Галерея"], "Все события": ["All events", "Усі події"], "Стенфорд · OCT 17": ["Stanford · OCT 17", "Стенфорд · OCT 17"], "Каток": ["Ice skating", "Ковзанка"], "Каток · DEC 5": ["Ice skating · DEC 5", "Ковзанка · DEC 5"], "Предыдущая встреча": ["Previous event", "Попередня зустріч"], "Следующая встреча": ["Next event", "Наступна зустріч"], "Предыдущие фото": ["Previous photos", "Попередні фото"], "Следующие фото": ["Next photos", "Наступні фото"], "Чат 3:16 TEENS": ["3:16 TEENS chat", "Чат 3:16 TEENS"], "Где мы": ["Find us", "Де ми"], "3:16 TEENS · подростковое служение SOL Church": ["3:16 TEENS · SOL Church teens ministry", "3:16 TEENS · підліткове служіння SOL Church"]};
+var TR={"Подростковое служение SOL RU": ["SOL RU teens ministry", "Підліткове служіння SOL RU"], "События": ["Events", "Події"], "Встречи": ["Meetings", "Зустрічі"], "Фото": ["Photos", "Фото"], "Контакты": ["Contacts", "Контакти"], "Ближайшее событие": ["Next event", "Найближча подія"], "Наши встречи": ["Our events", "Наші зустрічі"], "Скоро": ["Coming up", "Незабаром"], "Зарегистрироваться": ["Register", "Зареєструватися"], "Каждую неделю": ["Every week", "Щотижня"], "СРЕДА": ["WEDNESDAY", "СЕРЕДА"], "ПЯТНИЦА": ["FRIDAY", "ПʼЯТНИЦЯ"], "ВОСКРЕСЕНЬЕ": ["SUNDAY", "НЕДІЛЯ"], "СРЕДА · 6:00 PM": ["WEDNESDAY · 6:00 PM", "СЕРЕДА · 6:00 PM"], "ПЯТНИЦА · 7:00 PM": ["FRIDAY · 7:00 PM", "ПʼЯТНИЦЯ · 7:00 PM"], "Позвонить лидеру": ["Call the leader", "Подзвонити лідеру"], "Написать лидеру": ["Message the leader", "Написати лідеру"], "Лидер": ["Leader", "Лідер"], "Адрес": ["Address", "Адреса"], "Написать": ["Message", "Написати"], "Позвонить": ["Call", "Подзвонити"], "Записаться": ["Sign up", "Записатися"], "Повернуть карточку обратно": ["Flip the card back", "Повернути картку назад"], "Все": ["All", "Усі"], "Пати": ["Parties", "Паті"], "Выезды": ["Trips", "Виїзди"], "Праздники": ["Holidays", "Свята"], "УЖЕ ПРОШЛО": ["ALREADY HAPPENED", "ВЖЕ МИНУЛО"], "Смотреть": ["View", "Дивитися"], "Стенфорд": ["Stanford", "Стенфорд"], "Фото появятся здесь после пати": ["Photos will show up here after the party", "Фото зʼявляться тут після паті"], "Пока пусто": ["Nothing here yet", "Поки порожньо"], "Здесь появятся фото, когда добавим первое событие в этот раздел.": ["Photos will appear here once we add the first event to this section.", "Тут зʼявляться фото, коли додамо першу подію до цього розділу."], "Галерея": ["Gallery", "Галерея"], "Все события": ["All events", "Усі події"], "Стенфорд · OCT 17": ["Stanford · OCT 17", "Стенфорд · OCT 17"], "Каток": ["Ice skating", "Ковзанка"], "Каток · DEC 5": ["Ice skating · DEC 5", "Ковзанка · DEC 5"], "Предыдущая встреча": ["Previous event", "Попередня зустріч"], "Следующая встреча": ["Next event", "Наступна зустріч"], "Предыдущие фото": ["Previous photos", "Попередні фото"], "Следующие фото": ["Next photos", "Наступні фото"], "Чат 3:16 TEENS": ["3:16 TEENS chat", "Чат 3:16 TEENS"], "Где мы": ["Find us", "Де ми"], "3:16 TEENS · подростковое служение SOL Church": ["3:16 TEENS · SOL Church teens ministry", "3:16 TEENS · підліткове служіння SOL Church"], "Общее фото участников рождественской TEENS PARTY": ["Group photo from the Christmas TEENS PARTY", "Спільне фото учасників різдвяної TEENS PARTY"]};
 (function(){
   var nodes=[], w=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
   while((n=w.nextNode())){ var k=n.nodeValue.trim(); if(k && TR[k]) nodes.push([n,k,n.nodeValue]); }
