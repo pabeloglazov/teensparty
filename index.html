@@ -72,6 +72,13 @@ a[style*="border-radius"]:active,button:active{transform:scale(.98)}
 @media (prefers-reduced-motion:reduce){.hero .hl1 i{transform:none}.hero .hl2{opacity:1}}
 @media (max-width:720px){.nav{grid-template-columns:1fr auto}.xban{align-items:start}.xcal{border-radius:14px}.xbtn{height:58px;font-size:17px}.xtag{font-size:11px;padding:8px 12px}.herobtns a{flex:1 1 100%;min-width:0}.hero .hl1,.hero .hl2{display:block;width:max-content}.hero .hl1{font-size:36vw;margin-right:0}.hero .hl2{font-size:21.5vw;margin-top:.06em}.lead{font-size:17px!important;min-height:3em}[data-move]{display:none!important}.chips{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin:0 -24px;padding:0 24px;-webkit-overflow-scrolling:touch}.chips::-webkit-scrollbar{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+/* «Наши встречи»: вся карточка — ссылка (растянутая кнопка). filter/transform у кнопки нельзя: сожмут область нажатия */
+#past [data-cat]>div{position:relative;transition:border-color .2s ease}
+#past [data-cat]>div:has(a):hover{border-color:#FF8A3D!important}
+#past [data-cat] a::after{content:"";position:absolute;inset:0;z-index:2;border-radius:24px}
+#past [data-cat] a:hover,#past [data-cat] a:active{filter:none!important;transform:none!important}
+#past [data-cat]>div:hover a{background:#FFA566!important}
+#past [data-cat] img{transition:filter .2s ease}#past [data-cat]>div:has(a):hover img{filter:brightness(1.08)}
 </style>
 </head>
 <body>
